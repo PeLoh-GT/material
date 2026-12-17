@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitzplan – Bedienungsanleitung</title>
+<style>
+:root{
+  --bg:#f6f7f9; --paper:#fff; --text:#1d2430; --muted:#5f6b7a; --line:#e1e5ea;
+  --accent:#2f6fde; --accent-weak:#eaf1fe; --accent-dark:#1f4fa8;
+  --desk:#fffdf5; --desk-line:#b8a576; --pult:#e2ebf9; --pult-line:#7a95c2; --tafel:#2d4a3b;
+  --warn-bg:#fff6e5; --warn-line:#f0b44c; --tip-bg:#eaf7ef; --tip-line:#5bb07a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+code,kbd{font-family:ui-monospace,Consolas,monospace;font-size:.88em}
+code{background:#f0f2f5;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+kbd{background:#fff;border:1px solid #c9cfd8;border-bottom-width:2px;border-radius:4px;padding:0 6px}
+.btn{display:inline-block;background:#fff;border:1px solid #c9cfd8;border-radius:6px;padding:0 8px;font-size:.9em;font-weight:600;white-space:nowrap;line-height:1.6}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Kopf */
+.hero{background:linear-gradient(135deg,#1f4fa8 0%,#2f6fde 60%,#4b8bf0 100%);color:#fff;padding:48px 20px 56px}
+.hero-inner{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
+.hero h1{margin:0 0 10px;font-size:clamp(28px,4vw,42px);line-height:1.15}
+.hero p{margin:0 0 18px;font-size:18px;opacity:.95;max-width:34em}
+.facts{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.facts li{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:3px 12px;font-size:14px}
+.hero svg{width:100%;height:auto;background:#fff;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+
+/* Layout */
+.wrap{max-width:1080px;margin:-28px auto 40px;padding:0 20px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+nav.toc{position:sticky;top:16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 12px;font-size:14px}
+nav.toc b{display:block;margin:0 6px 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+nav.toc ol{margin:0;padding:0;list-style:none;counter-reset:t}
+nav.toc li{counter-increment:t}
+nav.toc a{display:flex;gap:8px;padding:5px 6px;border-radius:6px;text-decoration:none;color:var(--text)}
+nav.toc a::before{content:counter(t);color:var(--muted);min-width:1.2em;text-align:right}
+nav.toc a:hover,nav.toc a.on{background:var(--accent-weak);color:var(--accent-dark)}
+main{min-width:0}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:26px 30px;margin-bottom:20px}
+section h2{margin:0 0 4px;font-size:24px;display:flex;align-items:center;gap:12px}
+section h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-size:16px;display:grid;place-items:center}
+.lead{color:var(--muted);margin:0 0 16px;font-size:17px}
+h3{font-size:17px;margin:22px 0 8px}
+p{margin:8px 0}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+
+/* Bausteine */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfcfd}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.card .ico{font-size:22px;line-height:1;margin-bottom:6px}
+.steps{list-style:none;padding:0;counter-reset:s;margin:14px 0}
+.steps>li{counter-increment:s;position:relative;padding:2px 0 12px 46px;margin:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent-weak);color:var(--accent-dark);font-weight:700;display:grid;place-items:center}
+.steps>li:not(:last-child)::after{content:"";position:absolute;left:14px;top:32px;bottom:2px;width:2px;background:var(--line)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:16px 0;counter-reset:f}
+.flow div{position:relative;background:var(--accent-weak);padding:14px 18px 14px 26px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);font-size:14px}
+.flow div:first-child{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);padding-left:16px}
+.flow div:nth-child(2){background:#dfe9fd}.flow div:nth-child(3){background:#d3e1fc}
+.flow b{display:block;color:var(--accent-dark)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:#f3f5f8;font-size:13px;letter-spacing:.03em;color:var(--muted);text-transform:uppercase}
+.box{border-left:4px solid;border-radius:6px;padding:10px 14px;margin:14px 0;font-size:15px}
+.box.tip{background:var(--tip-bg);border-color:var(--tip-line)}
+.box.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.box b:first-child{display:block;margin-bottom:2px}
+pre{background:#f3f5f8;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px;overflow:auto;margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.figure{margin:12px 0}
+.figure svg{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.figure figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.badge{display:inline-block;color:#fff;font-weight:700;font-size:12px;border-radius:4px;padding:0 6px;line-height:18px;vertical-align:1px}
+.pp{background:#137333}.p{background:#3c9a5a}.o{background:#7b8794}.m{background:#d9822b}.mm{background:#c0392b}.nt{background:#2f6fde}.fe{background:#8a929b}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin:10px 0}
+details{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fbfcfd}
+summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:"+";color:var(--muted);font-weight:400;font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details>div{padding:0 14px 12px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 40px}
+
+@media (max-width:860px){
+  .hero-inner{grid-template-columns:1fr}
+  .wrap{grid-template-columns:1fr;margin-top:-20px}
+  nav.toc{position:static}
+  nav.toc ol{columns:2;column-gap:8px}
+  .two{grid-template-columns:1fr}
+  section{padding:20px 18px}
+  .flow{grid-template-columns:1fr;gap:6px}
+  .flow div,.flow div:first-child{clip-path:none;border-radius:8px;padding:12px 14px}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .hero{background:none;color:var(--text);padding:0 0 12px;border-bottom:2px solid var(--accent)}
+  .hero p,.facts li{color:var(--text)}
+  .facts li{border-color:#ccc;background:none}
+  .hero svg{box-shadow:none;border:1px solid #ccc}
+  .wrap{display:block;margin:12px 0;padding:0}
+  nav.toc{display:none}
+  section{border:none;padding:8px 0;break-inside:auto}
+  h2,h3{break-after:avoid}
+  details{border:none}
+  details>div{display:block!important;padding:0 0 6px}
+  summary::after{content:""}
+  .flow div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Sitzplan<br>Bedienungsanleitung</h1>
+      <p>Sitzpläne für beliebige Räume erstellen, in jeder Stunde Mitarbeit, Noten und Fehlzeiten eintragen, alles in einer Excel-Tabelle sammeln und den Plan als PDF drucken.</p>
+      <ul class="facts">
+        <li>eine einzige HTML-Datei</li><li>ohne Installation</li><li>ohne Internet</li><li>Daten bleiben auf Ihrem Rechner</li>
+      </ul>
+    </div>
+    <!-- Mini-Sitzplan -->
+    <svg viewBox="0 0 600 400" role="img" aria-label="Beispiel eines Sitzplans in Lehrersicht mit Tischen, Pult und Tafel unten">
+      <defs>
+        <g id="d"><rect x="-38" y="-22" width="76" height="44" rx="5" fill="#fffdf5" stroke="#b8a576" stroke-width="2"/></g>
+      </defs>
+      <g font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2430">
+        <g transform="translate(80,50)"><use href="#d"/><text y="5">Mia</text></g>
+        <g transform="translate(190,50)"><use href="#d"/><text y="5">Jonas</text></g>
+        <g transform="translate(300,50)"><use href="#d"/><text y="5">Elif</text></g>
+        <g transform="translate(410,50)"><use href="#d"/><text y="5">Paul</text></g>
+        <g transform="translate(520,50)"><use href="#d"/><text y="5">Sophie</text></g>
+        <g transform="translate(80,130)"><use href="#d"/><text y="5">Leon</text></g>
+        <g transform="translate(190,130)"><use href="#d"/><text y="5">Emma</text><rect x="12" y="-19" width="22" height="14" rx="3" fill="#137333"/><text x="23" y="-8" font-size="10" fill="#fff">++</text></g>
+        <g transform="translate(300,130)"><use href="#d"/><text y="5">Noah</text></g>
+        <g transform="translate(410,130)"><use href="#d"/><text y="5">Lara</text><rect x="4" y="-19" width="30" height="14" rx="3" fill="#2f6fde"/><text x="19" y="-8" font-size="10" fill="#fff">2-</text></g>
+        <g transform="translate(520,130)"><use href="#d"/><text y="5">Felix</text></g>
+        <g transform="translate(80,210)"><use href="#d"/><text y="5">Hanna</text></g>
+        <g transform="translate(190,210)"><use href="#d"/><text y="5">Ben</text></g>
+        <g transform="translate(300,210) rotate(-12)"><use href="#d"/><text y="5">Arta</text></g>
+        <g transform="translate(410,210)"><rect x="-38" y="-22" width="76" height="44" rx="5" fill="#eceff2" stroke="#9aa3ad" stroke-width="2" stroke-dasharray="5 3"/><text y="5" fill="#8a929b" text-decoration="line-through">Luca</text></g>
+        <g transform="translate(520,210)"><use href="#d"/><text y="5" fill="#b9b9b9" font-weight="400">frei</text></g>
+        <g transform="translate(110,320)"><rect x="-58" y="-26" width="116" height="52" rx="5" fill="#e2ebf9" stroke="#7a95c2" stroke-width="2"/><text y="5" fill="#3b5583">Pult</text></g>
+        <rect x="190" y="366" width="260" height="22" rx="3" fill="#2d4a3b"/><text x="320" y="382" fill="#fff" font-size="12" letter-spacing="2">TAFEL</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Inhalt">
+    <b>Inhalt</b>
+    <ol>
+      <li><a href="#ueberblick">Überblick</a></li>
+      <li><a href="#start">Start und Aufbau</a></li>
+      <li><a href="#raum">Raum einrichten</a></li>
+      <li><a href="#basis">Basis-Sitzplan</a></li>
+      <li><a href="#stunde">Stunde</a></li>
+      <li><a href="#dateien">Dateien</a></li>
+      <li><a href="#excel">Excel-Tabelle</a></li>
+      <li><a href="#pdf">PDF</a></li>
+      <li><a href="#passwort">Passwort und Datenschutz</a></li>
+      <li><a href="#oberstufe">Oberstufen-Version</a></li>
+      <li><a href="#fragen">Häufige Fragen</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="ueberblick">
+      <h2><span class="n">1</span>Überblick</h2>
+      <p class="lead">Sie brauchen nur die Datei <code>Sitzplan_frei.html</code> und einen aktuellen Browser: Firefox, Brave, Chrome oder Edge.</p>
+      <div class="box tip"><b>Zwei Versionen</b><code>Sitzplan_frei.html</code> arbeitet mit Noten von 1+ bis 6. Für die Oberstufe gibt es <code>Sitzplan_Oberstufe.html</code> mit Notenpunkten von 0 bis 15. Beide bedienen sich gleich; die Unterschiede stehen in <a href="#oberstufe">Abschnitt 10</a>.</div>
+      <div class="cards">
+        <div class="card"><div class="ico">🪑</div><h4>Freie Raumplanung</h4><p>Bis zu 34 Einzeltische und ein Pult, frei verschiebbar und drehbar.</p></div>
+        <div class="card"><div class="ico">✍️</div><h4>Einträge pro Stunde</h4><p>Mitarbeit, Note, „fehlt“ und eine Notiz für jede Person.</p></div>
+        <div class="card"><div class="ico">📊</div><h4>Excel und PDF</h4><p>Alle Stunden in einer Tabelle, der Sitzplan als PDF.</p></div>
+        <div class="card"><div class="ico">🔒</div><h4>Lokal und verschlüsselt</h4><p>Nichts verlässt den Rechner; auf Wunsch mit Passwort.</p></div>
+      </div>
+      <p>Für jede Klasse gibt es eine <b>Basisdatei</b> mit Raum, Namen und Sitzordnung. Für jede Stunde entsteht eine <b>Stundendatei</b> mit Mitarbeit, Noten, Fehlzeiten und Notizen. Bedienen lässt sich alles mit Maus oder Finger.</p>
+    </section>
+
+    <section id="start">
+      <h2><span class="n">2</span>Start und Aufbau</h2>
+      <p class="lead">Doppelklicken Sie auf <code>Sitzplan_frei.html</code>. Die Datei öffnet sich im Browser.</p>
+      <div class="box tip"><b>Beim allerersten Start</b>öffnet sich eine Beispielklasse mit 25 erfundenen Namen, schon auf Tische verteilt. Probieren Sie damit gefahrlos alles aus. Für Ihre eigene Klasse klicken Sie auf <span class="btn">Neu</span> oder ersetzen im Reiter 2 die Namensliste. Bei späteren Starts erscheint Ihr letzter Arbeitsstand.</div>
+      <table>
+        <tr><th style="width:28%">Bereich</th><th>Inhalt</th></tr>
+        <tr><td><b>Knopfleiste oben</b></td><td><span class="btn">Neu</span> <span class="btn">Basis öffnen</span> <span class="btn">Basis speichern</span> <span class="btn">Neue Stunde</span> <span class="btn">Stunde öffnen</span> <span class="btn">Stunde speichern</span> <span class="btn">Excel-Tabelle</span> <span class="btn">PDF / Drucken</span> <span class="btn">🔓 Passwort</span> <span class="btn">?</span></td></tr>
+        <tr><td><b>Drei Reiter</b></td><td>1 · Raum, 2 · Basis-Sitzplan, 3 · Stunde; daneben die Felder <b>Klasse</b> und <b>Raum</b></td></tr>
+        <tr><td><b>Seitenleiste rechts</b></td><td>die Werkzeuge des gerade geöffneten Reiters</td></tr>
+      </table>
+      <p>Der Plan zeigt immer die <b>Lehrersicht</b>: Die Tafel ist unten, die hinterste Reihe oben. Ein orangefarbener Punkt ● hinter „Basis speichern“ oder „Stunde speichern“ heißt: Es gibt nicht gespeicherte Änderungen.</p>
+      <h3>So arbeiten Sie im Schuljahr</h3>
+      <div class="flow">
+        <div><b>Einmal pro Klasse</b>Raum einrichten, Namen eingeben, Sitzordnung festlegen, Basis speichern</div>
+        <div><b>In jeder Stunde</b>Basis öffnen, Neue Stunde, Einträge machen, Stunde speichern</div>
+        <div><b>Bei Bedarf</b>Excel-Tabelle aus allen Stundendateien erstellen</div>
+      </div>
+    </section>
+
+    <section id="raum">
+      <h2><span class="n">3</span>Reiter 1 · Raum einrichten</h2>
+      <p class="lead">Hier legen Sie fest, wo Tische und Pult stehen. Tragen Sie oben auch Klasse und Raum ein; beides erscheint im Dateinamen und auf dem PDF.</p>
+      <ol class="steps">
+        <li><b>Startanordnung:</b> Unter „Reihen erzeugen“ die Anzahl der Reihen und der Tische pro Reihe eingeben, dann <span class="btn">Erzeugen</span>. Das ersetzt alle bisherigen Tische.</li>
+        <li><b>Verschieben:</b> Tisch oder Pult mit Maus oder Finger ziehen. Mit „Am Raster ausrichten“ rasten sie in kleinen Schritten ein.</li>
+        <li><b>Drehen:</b> Tisch oder Pult antippen. In der Seitenleiste erscheinen <span class="btn">⟲ 15°</span> <span class="btn">⟳ 15°</span> <span class="btn">⟳ 90°</span> <span class="btn">0°</span>.</li>
+        <li><b>Hinzufügen und löschen:</b> <span class="btn">+ Tisch</span> setzt einen Tisch an eine freie Stelle. Bei einem ausgewählten Tisch gibt es <span class="btn">Duplizieren</span> und <span class="btn">Tisch löschen</span>.</li>
+      </ol>
+      <div class="two">
+        <div>
+          <h3>Mit der Tastatur</h3>
+          <p>Bei ausgewähltem Tisch:</p>
+          <div class="keys">
+            <span><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span><span>verschieben, mit <kbd>Umschalt</kbd> in großen Schritten</span>
+            <span><kbd>R</kbd></span><span>um 15° drehen</span>
+            <span><kbd>Entf</kbd></span><span>Tisch löschen</span>
+            <span><kbd>Esc</kbd></span><span>Auswahl aufheben</span>
+          </div>
+        </div>
+        <div>
+          <h3>Gut zu wissen</h3>
+          <ul>
+            <li>Die kleinen Zahlen nummerieren die Tische; Tisch 1 steht vorne links.</li>
+            <li><span class="btn">Raum aus anderer Basisdatei</span> übernimmt Tische und Pult einer anderen Klasse. Die Sitzordnung wird dabei geleert, die Namen bleiben.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="basis">
+      <h2><span class="n">4</span>Reiter 2 · Basis-Sitzplan</h2>
+      <p class="lead">Die Basis ist die feste Sitzordnung der Klasse. Jede neue Stunde startet mit einer Kopie davon.</p>
+      <div class="two">
+        <div>
+          <h3>Namen eingeben</h3>
+          <p>Eine Zeile pro Person, zuerst der Nachname, dann der Vorname. Danach <span class="btn primary">Liste übernehmen</span>. Einfügen aus Excel oder dem Schulverwaltungsprogramm geht auch.</p>
+<pre>Müller Anna
+Kaya Emre Can
+von der Heide, Lea Marie</pre>
+          <p>Bei mehrteiligen Nachnamen ein Komma zwischen Nachname und Vorname setzen. Auf dem Tisch steht nur der Vorname; bei gleichen Vornamen kommt ein Teil des Nachnamens dazu, z. B. „Anna Mü.“ und „Anna Me.“.</p>
+        </div>
+        <div>
+          <h3>Plätze verteilen</h3>
+          <ul>
+            <li>Namen aus „Ohne Platz“ auf einen Tisch <b>ziehen</b>.</li>
+            <li>Auf einen besetzten Tisch ziehen: Die beiden <b>tauschen</b>.</li>
+            <li>Zurück nach „Ohne Platz“ ziehen: Der Tisch wird frei.</li>
+            <li><span class="btn">🎲 Zufällige Sitzordnung</span> verteilt alle zufällig; danach per Ziehen nachbessern.</li>
+            <li><span class="btn">Alle Plätze leeren</span> schiebt alle zurück nach „Ohne Platz“.</li>
+          </ul>
+          <p>Zum Schluss <span class="btn">Basis speichern</span>.</p>
+        </div>
+      </div>
+      <div class="box tip"><b>Wenn sich die Klasse ändert</b>Namen in der Liste ergänzen oder löschen und erneut „Liste übernehmen“. Wer bleibt, behält seinen Platz. Neue Namen stehen in „Ohne Platz“. Bereits gespeicherte Stunden ändern sich nicht.</div>
+    </section>
+
+    <section id="stunde">
+      <h2><span class="n">5</span>Reiter 3 · Stunde</h2>
+      <p class="lead">In der Stunde tippen Sie auf einen Namen und tragen ein, was Sie festhalten wollen. Jede Stunde wird eine eigene Datei.</p>
+      <div class="two">
+        <ol class="steps">
+          <li><span class="btn primary">Neue Stunde</span> klicken. Raum, Namen und Sitzordnung kommen aus der Basis, das Datum ist heute; es lässt sich in der Seitenleiste ändern.</li>
+          <li>Auf einen Namen tippen. Es öffnet sich das Eintragsfeld.</li>
+          <li><span class="btn">Fertig</span> oder daneben tippen. Die Einträge erscheinen sofort auf dem Tisch.</li>
+          <li>Am Ende <span class="btn">Stunde speichern</span>.</li>
+        </ol>
+        <figure class="figure">
+          <svg viewBox="0 0 320 300" role="img" aria-label="Eintragsfeld mit fehlt, Mitarbeit, Note und Notiz">
+            <g font-family="system-ui,Segoe UI,sans-serif" text-anchor="middle">
+              <rect x="1" y="1" width="318" height="298" rx="10" fill="#fff" stroke="#d4d8df"/>
+              <text x="20" y="32" text-anchor="start" font-size="16" font-weight="700" fill="#1d2430">Emma Gärtner</text>
+              <rect x="20" y="46" width="280" height="30" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="160" y="66" font-size="13" font-weight="600">fehlt</text>
+              <text x="20" y="96" text-anchor="start" font-size="11" fill="#5f6b7a">Mitarbeit</text>
+              <g font-size="13" font-weight="700">
+                <rect x="20" y="102" width="52" height="28" rx="6" fill="#2f6fde"/><text x="46" y="121" fill="#fff">++</text>
+                <rect x="77" y="102" width="52" height="28" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="103" y="121">+</text>
+                <rect x="134" y="102" width="52" height="28" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="160" y="121">o</text>
+                <rect x="191" y="102" width="52" height="28" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="217" y="121">-</text>
+                <rect x="248" y="102" width="52" height="28" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="274" y="121">--</text>
+              </g>
+              <text x="20" y="150" text-anchor="start" font-size="11" fill="#5f6b7a">Note</text>
+              <g font-size="13" font-weight="700">
+                <rect x="20" y="156" width="88" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="64" y="174">2+</text>
+                <rect x="116" y="156" width="88" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="160" y="174">2</text>
+                <rect x="212" y="156" width="88" height="26" rx="6" fill="#2f6fde"/><text x="256" y="174" fill="#fff">2-</text>
+              </g>
+              <text x="160" y="198" font-size="11" fill="#9aa3ad">… 1+ bis 5- und 6</text>
+              <text x="20" y="218" text-anchor="start" font-size="11" fill="#5f6b7a">Notiz</text>
+              <rect x="20" y="224" width="280" height="30" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="30" y="243" text-anchor="start" font-size="12" fill="#5f6b7a">Referat angekündigt</text>
+              <rect x="236" y="264" width="64" height="26" rx="6" fill="#2f6fde"/><text x="268" y="281" font-size="12" font-weight="600" fill="#fff">Fertig</text>
+            </g>
+          </svg>
+          <figcaption>Das Eintragsfeld. Ein zweiter Tipp auf einen gewählten Wert hebt ihn wieder auf.</figcaption>
+        </figure>
+      </div>
+      <table>
+        <tr><th>Eintrag</th><th>Werte</th><th>So erscheint er auf dem Tisch</th></tr>
+        <tr><td><b>fehlt</b></td><td>an / aus; sperrt Mitarbeit und Note</td><td>grauer, gestrichelter Tisch, Name durchgestrichen</td></tr>
+        <tr><td><b>Mitarbeit</b></td><td>++ &nbsp;+ &nbsp;o &nbsp;- &nbsp;--</td><td><span class="badge pp">++</span> <span class="badge p">+</span> <span class="badge o">o</span> <span class="badge m">-</span> <span class="badge mm">--</span></td></tr>
+        <tr><td><b>Note</b></td><td>1+ bis 5- und 6<br><small>Oberstufen-Version: 0 bis 15 Punkte</small></td><td><span class="badge nt">2-</span> &nbsp;bzw. <span class="badge nt">13 P</span></td></tr>
+        <tr><td><b>Notiz</b></td><td>freier Text, nur für diese Stunde</td><td>✎</td></tr>
+      </table>
+      <ul>
+        <li><b>Umsetzen nur für diese Stunde:</b> Namen auf einen anderen Tisch ziehen. <span class="btn">🎲 Zufällig neu setzen</span> mischt ebenfalls nur diese Stunde. Die Basis bleibt unverändert.</li>
+        <li><b>Frühere Stunde nachtragen:</b> <span class="btn">Stunde öffnen</span>, Datei wählen, ändern, erneut speichern.</li>
+        <li><span class="btn">Stunde schließen</span> beendet die Bearbeitung; nicht gespeicherte Änderungen gehen nach Rückfrage verloren.</li>
+      </ul>
+    </section>
+
+    <section id="dateien">
+      <h2><span class="n">6</span>Dateien speichern und ablegen</h2>
+      <p class="lead">Das Programm speichert nichts dauerhaft von selbst. Sichern Sie Basis und Stunden mit den Speichern-Knöpfen als Dateien.</p>
+      <table>
+        <tr><th>Datei</th><th>Inhalt</th><th>Vorgeschlagener Name</th></tr>
+        <tr><td><b>Basis</b></td><td>Raum, Namen, Sitzordnung der Klasse</td><td><code>7a_Basis.json</code></td></tr>
+        <tr><td><b>Stunde</b></td><td>Kopie der Basis + Mitarbeit, Noten, Fehlzeiten, Notizen</td><td><code>7a_Stunde_2026-11-30.json</code></td></tr>
+      </table>
+      <div class="two">
+        <div>
+          <h3>Wo die Dateien landen</h3>
+          <ul>
+            <li><b>Firefox und Brave:</b> im Download-Ordner. Von dort in einen Ordner pro Klasse verschieben, z. B. <code>Sitzplaene\7a</code>. Gleiche Namen bekommen „(1)“ angehängt; nichts wird überschrieben.</li>
+            <li><b>Chrome und Edge:</b> Ein Speichern-Dialog fragt nach dem Ordner.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Zwei Stunden am selben Tag</h3>
+          <p>Sie bekommen denselben Namen. Benennen Sie die zweite um, z. B. <code>7a_Stunde_2026-11-30_2.json</code>.</p>
+        </div>
+      </div>
+      <div class="box warn"><b>Zwischenspeicher ist kein Ersatz</b>Der Browser merkt sich den letzten Arbeitsstand und zeigt ihn beim nächsten Start wieder an. Er geht aber verloren, wenn Sie die Browserdaten löschen oder einen anderen Browser oder Rechner nutzen. Maßgeblich sind die gespeicherten Dateien. Sichern Sie den Klassenordner regelmäßig.</div>
+    </section>
+
+    <section id="excel">
+      <h2><span class="n">7</span>Excel-Tabelle erstellen</h2>
+      <p class="lead">Die Excel-Tabelle fasst alle Stunden einer Klasse zusammen. Sie entsteht jedes Mal neu aus den Stundendateien.</p>
+      <ol class="steps">
+        <li><span class="btn">Excel-Tabelle</span> klicken.</li>
+        <li>Ist eine Stunde geöffnet, ist „Die geöffnete Stunde … direkt aus dem Programm nehmen“ angehakt. So kommt auch ihr ungespeicherter Stand in die Tabelle.</li>
+        <li><span class="btn primary">Dateien auswählen</span> und im Klassenordner alle Stundendateien markieren, z. B. mit <kbd>Strg</kbd> + <kbd>A</kbd>.</li>
+        <li>Die fertige Datei <code>…_Mitarbeit_Noten.xlsx</code> speichern.</li>
+      </ol>
+      <h3>So sieht die Tabelle aus</h3>
+      <table>
+        <tr><th>Nachname</th><th>Vorname</th><th>20.11. Mitarbeit</th><th>20.11. Note</th><th>27.11. Mitarbeit</th><th>27.11. Note</th></tr>
+        <tr><td>Albers</td><td>Mia</td><td>++</td><td>2-</td><td>+</td><td></td></tr>
+        <tr><td>Brandt</td><td>Jonas</td><td>fehlt</td><td></td><td>o</td><td>3</td></tr>
+        <tr><td>Celik</td><td>Elif</td><td style="background:#ededed"></td><td style="background:#ededed"></td><td>-</td><td></td></tr>
+      </table>
+      <ul>
+        <li>Eine Zeile pro Person, alphabetisch; pro Stunde zwei Spalten, älteste Stunde links.</li>
+        <li><b>Graue Felder:</b> Die Person gehörte in dieser Stunde noch nicht oder nicht mehr zur Klasse.</li>
+        <li>Ein zweites Blatt <b>Notizen</b> listet alle Notizen mit Datum und Namen.</li>
+        <li>Durchschnitte rechnet das Programm nicht; das machen Sie bei Bedarf in Excel.</li>
+      </ul>
+      <div class="box tip"><b>Meldung „Datei nicht lesbar“</b>Das passiert gelegentlich bei einer gerade erst gespeicherten Datei, etwa wenn OneDrive sie synchronisiert. Wählen Sie „Noch einmal auswählen“; meist klappt es beim zweiten Mal.</div>
+    </section>
+
+    <section id="pdf">
+      <h2><span class="n">8</span>Sitzplan als PDF</h2>
+      <p class="lead">Gedruckt wird der gerade sichtbare Plan, nur mit den Vornamen. Mitarbeit, Noten und Fehlzeiten erscheinen nicht.</p>
+      <ol class="steps">
+        <li>Den gewünschten Plan anzeigen: Reiter 2 für die Basis, Reiter 3 für eine Stunde mit geänderter Sitzordnung.</li>
+        <li><span class="btn">PDF / Drucken</span> klicken.</li>
+        <li>Als Drucker <b>Als PDF speichern</b> (Chrome, Edge, Brave), <b>In PDF speichern</b> (Firefox) oder <b>Microsoft Print to PDF</b> wählen.</li>
+        <li>Speichern.</li>
+      </ol>
+      <p>Das Blatt ist A4 quer; oben stehen Klasse, Raum und Datum. Erscheinen am Rand Datum und Dateipfad des Browsers, schalten Sie im Druckdialog unter „Weitere Einstellungen“ die <b>Kopf- und Fußzeilen</b> aus.</p>
+    </section>
+
+    <section id="passwort">
+      <h2><span class="n">9</span>Passwort und Datenschutz</h2>
+      <p class="lead">Mit einem Passwort werden alle Dateien und der Zwischenspeicher verschlüsselt (AES-256). Ohne Passwort kann niemand Namen, Noten oder Notizen lesen.</p>
+      <ol class="steps">
+        <li>Oben rechts <span class="btn">🔓 Passwort</span> klicken.</li>
+        <li>Passwort zweimal eingeben: mindestens 4 Zeichen, besser deutlich mehr.</li>
+        <li><span class="btn primary">Passwort setzen</span>. Der Knopf zeigt jetzt <span class="btn">🔒 Verschlüsselt</span>.</li>
+      </ol>
+      <p>Das Passwort selbst wird nirgends gespeichert. Nach jedem Start und beim Öffnen einer verschlüsselten Datei fragt das Programm danach. <b>Ausschalten</b> geht im selben Fenster; bereits gespeicherte Dateien bleiben verschlüsselt, bis Sie sie neu speichern.</p>
+      <div class="box warn"><b>Ein vergessenes Passwort lässt sich nicht wiederherstellen.</b>Die verschlüsselten Dateien sind dann verloren. Bewahren Sie das Passwort sicher auf.</div>
+      <h3>Dienstliche Regeln</h3>
+      <p>Noten und Mitarbeitsbewertungen sind personenbezogene Daten. Klären Sie mit Ihrer Schulleitung, ob und wie Sie sie auf Ihrem Gerät verarbeiten dürfen. Viele Bundesländer verlangen dafür eine Genehmigung und eine Verschlüsselung.</p>
+    </section>
+
+    <section id="oberstufe">
+      <h2><span class="n">10</span>Oberstufen-Version mit Notenpunkten</h2>
+      <p class="lead">Die Datei <code>Sitzplan_Oberstufe.html</code> funktioniert genauso wie <code>Sitzplan_frei.html</code>. Statt Noten tragen Sie Notenpunkte von 0 bis 15 ein.</p>
+      <div class="two">
+        <figure class="figure">
+          <svg viewBox="0 0 320 168" role="img" aria-label="Notenpunkte im Eintragsfeld: Raster von 15 bis 0">
+            <g font-family="system-ui,Segoe UI,sans-serif" text-anchor="middle" font-size="13" font-weight="700">
+              <rect x="1" y="1" width="318" height="166" rx="10" fill="#fff" stroke="#d4d8df"/>
+              <text x="20" y="26" text-anchor="start" font-size="11" font-weight="400" fill="#5f6b7a">Notenpunkte</text>
+              <g id="pk">
+                <rect x="20" y="34" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="52" y="52">15</text>
+                <rect x="92" y="34" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="124" y="52">14</text>
+                <rect x="164" y="34" width="64" height="26" rx="6" fill="#2f6fde"/><text x="196" y="52" fill="#fff">13</text>
+                <rect x="236" y="34" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="268" y="52">12</text>
+                <rect x="20" y="66" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="52" y="84">11</text>
+                <rect x="92" y="66" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="124" y="84">10</text>
+                <rect x="164" y="66" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="196" y="84">9</text>
+                <rect x="236" y="66" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="268" y="84">8</text>
+                <rect x="20" y="98" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="52" y="116">7</text>
+                <rect x="92" y="98" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="124" y="116">6</text>
+                <rect x="164" y="98" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="196" y="116">5</text>
+                <rect x="236" y="98" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="268" y="116">4</text>
+                <rect x="20" y="130" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="52" y="148">3</text>
+                <rect x="92" y="130" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="124" y="148">2</text>
+                <rect x="164" y="130" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="196" y="148">1</text>
+                <rect x="236" y="130" width="64" height="26" rx="6" fill="#fff" stroke="#c9cfd8"/><text x="268" y="148">0</text>
+              </g>
+            </g>
+          </svg>
+          <figcaption>Im Eintragsfeld stehen die Punkte in einem Raster, 15 oben links.</figcaption>
+        </figure>
+        <div>
+          <h3>Was anders ist</h3>
+          <ul>
+            <li>Oben rechts steht <b>„Oberstufe · 0–15 Punkte“</b>, damit Sie die Programme nicht verwechseln.</li>
+            <li>Auf dem Tisch erscheinen die Punkte mit „P“, z. B. <span class="badge nt">13 P</span>.</li>
+            <li>Die Excel-Tabelle heißt <code>…_Mitarbeit_Punkte.xlsx</code>. Die Spalten heißen „Punkte“, und die Punkte stehen dort als <b>Zahlen</b>. So können Sie in Excel direkt Durchschnitte bilden.</li>
+            <li>Beim ersten Start erscheint ein „Beispielkurs Q1“. Der Zwischenspeicher ist von der anderen Version getrennt.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Welche Dateien zwischen den Versionen passen</h3>
+      <table>
+        <tr><th>Datei</th><th>In der anderen Version öffnen?</th></tr>
+        <tr><td><b>Basis</b></td><td>Ja. Raum, Namen und Sitzordnung enthalten keine Noten.</td></tr>
+        <tr><td><b>Stunde</b></td><td>Nein. Das Programm lehnt sie mit einem Hinweis ab, damit z. B. die Note „2“ nicht als 2 Punkte gelesen wird. Das gilt auch für die Excel-Tabelle.</td></tr>
+      </table>
+      <div class="box tip"><b>Tipp</b>Legen Sie Kurse der Oberstufe in eigenen Ordnern ab, z. B. <code>Sitzplaene\Q1_M-LK</code>. Dann wählen Sie für die Excel-Tabelle nicht versehentlich Dateien der anderen Version aus.</div>
+    </section>
+
+    <section id="fragen">
+      <h2><span class="n">11</span>Häufige Fragen</h2>
+      <details><summary>Wie bekomme ich meine eigene Klasse statt der Beispielklasse?</summary><div><span class="btn">Neu</span> klicken oder im Reiter 2 die Namensliste ersetzen und „Liste übernehmen“.</div></details>
+      <details><summary>Nach dem Start ist mein Plan weg.</summary><div>Wahrscheinlich ein anderer Browser, ein anderer Rechner oder gelöschte Browserdaten. Mit <span class="btn">Basis öffnen</span> bzw. <span class="btn">Stunde öffnen</span> die gespeicherte Datei laden.</div></details>
+      <details><summary>Ich finde meine gespeicherte Datei nicht.</summary><div>Im Download-Ordner nachsehen und die Datei in den Klassenordner verschieben.</div></details>
+      <details><summary>„Das Passwort passt nicht.“</summary><div>Groß- und Kleinschreibung prüfen. Ohne das richtige Passwort lässt sich die Datei nicht öffnen.</div></details>
+      <details><summary>Eine Person hat keinen Platz.</summary><div>Sie steht im Reiter 2 unter „Ohne Platz“. Auf einen freien Tisch ziehen oder im Reiter 1 einen Tisch hinzufügen.</div></details>
+      <details><summary>Ein Name wird falsch getrennt.</summary><div>In der Namensliste ein Komma setzen: <code>Nachname, Vorname</code>.</div></details>
+      <details><summary>Ziehen mit dem Finger klappt nicht.</summary><div>Finger auf den Namen legen und ohne abzusetzen ziehen. Ein Antippen ohne Bewegung öffnet im Reiter 3 das Eintragsfeld.</div></details>
+      <details><summary>Die Excel-Tabelle hat eine Stunde doppelt.</summary><div>Es wurden zwei Dateien derselben Stunde ausgewählt, z. B. eine Kopie mit „(1)“. Die doppelte Datei löschen und die Tabelle neu erstellen.</div></details>
+      <details><summary>Kann ich das Programm weitergeben?</summary><div>Ja. Die Dateien <code>Sitzplan_frei.html</code> und <code>Sitzplan_Oberstufe.html</code> enthalten keine Daten. Geben Sie diese Anleitung mit. Ihre Klassen stecken nur in Ihren gespeicherten Dateien und im eigenen Browser.</div></details>
+    </section>
+  </main>
+</div>
+
+<footer>Sitzplan · Bedienungsanleitung · Stand November 2026</footer>
+
+<script>
+// Inhaltsverzeichnis: aktuellen Abschnitt hervorheben
+(function () {
+  var links = {}, secs = document.querySelectorAll('main section');
+  document.querySelectorAll('nav.toc a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) {
+        Object.keys(links).forEach(function (k) { links[k].classList.toggle('on', k === e.target.id); });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  secs.forEach(function (s) { io.observe(s); });
+})();
+// Beim Drucken alle Fragen aufklappen
+window.addEventListener('beforeprint', function () { document.querySelectorAll('details').forEach(function (d) { d.dataset.was = d.open; d.open = true; }); });
+window.addEventListener('afterprint', function () { document.querySelectorAll('details').forEach(function (d) { d.open = d.dataset.was === 'true'; }); });
+</script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Term-Arena · Termumformungen Jgst. 7</title>
+<style>
+:root{
+  --p900:#062f37; --p800:#083f4a; --p700:#0B5563; --p500:#127C8C; --p300:#5CC3D1; --p100:#E8F3F5;
+  --m500:#E8862A; --m300:#F2A15A; --m100:#FDF0E3;
+  --ok:#3E9B4F; --bad:#d9534f; --ink:#1E2A30;
+  --font:"Source Sans 3","Source Sans Pro",Calibri,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);color:#fff;
+  background:radial-gradient(ellipse at 20% 0%,#127C8C 0%,transparent 55%),
+             radial-gradient(ellipse at 100% 100%,#0B5563 0%,transparent 50%),
+             linear-gradient(160deg,var(--p800),var(--p900));
+  user-select:none}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+i.v{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-style:italic;padding:0 .02em}
+sup{font-size:.62em;vertical-align:.75em;line-height:0}
+
+/* schwebende Terme im Hintergrund */
+#floaters{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.fl{position:absolute;font-size:3vw;color:rgba(255,255,255,.06);font-weight:700;white-space:nowrap;
+  animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(110vh) rotate(-8deg)}to{transform:translateY(-20vh) rotate(8deg)}}
+
+.screen{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column}
+
+/* ---------- START ---------- */
+#setup{align-items:center;justify-content:center;gap:2.2vh;padding:3vh 4vw;overflow:auto}
+.logo{text-align:center}
+.logo .kicker{display:inline-block;background:var(--m500);color:#fff;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;font-size:clamp(12px,1.1vw,18px);padding:.35em .9em;border-radius:999px}
+.logo h1{font-size:clamp(48px,8vw,140px);line-height:.95;font-weight:900;letter-spacing:-.02em;margin-top:.15em;
+  text-shadow:0 .06em 0 rgba(0,0,0,.25)}
+.logo h1 span{color:var(--m500)}
+.logo p{font-size:clamp(16px,1.6vw,26px);color:var(--p100);opacity:.85;margin-top:.3em}
+.panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;
+  padding:2.2vh 2vw;backdrop-filter:blur(6px);width:min(1100px,94vw)}
+.row{display:flex;flex-wrap:wrap;gap:1.4vw;align-items:center;margin-bottom:1.6vh}
+.row:last-child{margin-bottom:0}
+.lbl{font-weight:700;font-size:clamp(14px,1.2vw,20px);min-width:9em;color:var(--p100)}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:12px;padding:4px;gap:4px}
+.seg button{background:transparent;color:#fff;font-size:clamp(14px,1.2vw,20px);font-weight:700;padding:.4em .9em;border-radius:9px}
+.seg button.on{background:var(--m500);box-shadow:0 3px 0 #b05a0c}
+#teamInputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.tin{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.22);border-radius:10px;padding:6px 10px}
+.tin .dot{width:18px;height:18px;border-radius:50%;flex:none}
+.tin input{flex:1;background:transparent;border:none;color:#fff;font:inherit;font-size:clamp(14px,1.2vw,20px);font-weight:600;outline:none;min-width:0}
+.chk{display:flex;align-items:center;gap:.5em;font-size:clamp(14px,1.15vw,19px);cursor:pointer;background:rgba(0,0,0,.2);padding:.4em .8em;border-radius:10px}
+.chk input{width:1.1em;height:1.1em;accent-color:var(--m500)}
+.bigbtn{background:var(--m500);color:#fff;font-size:clamp(22px,2.2vw,38px);font-weight:900;padding:.45em 2em;border-radius:16px;
+  box-shadow:0 6px 0 #b05a0c,0 10px 30px rgba(0,0,0,.3);transition:transform .1s}
+.bigbtn:hover{transform:translateY(-2px)}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b05a0c}
+.ghost{background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:clamp(14px,1.1vw,18px);padding:.5em 1.1em;border-radius:12px;border:1px solid rgba(255,255,255,.2)}
+.ghost:hover{background:rgba(255,255,255,.18)}
+.rules{font-size:clamp(13px,1.05vw,17px);color:var(--p100);line-height:1.45;opacity:.9}
+.rules b{color:var(--m300)}
+
+/* ---------- BRETT ---------- */
+#game header{display:flex;align-items:center;gap:1.5vw;padding:1.4vh 2vw}
+.mini{font-weight:900;font-size:clamp(20px,2.2vw,38px);letter-spacing:-.01em}
+.mini span{color:var(--m500)}
+.turn{margin-left:auto;display:flex;align-items:center;gap:.6em;font-size:clamp(16px,1.6vw,28px);font-weight:700;
+  background:rgba(0,0,0,.25);padding:.3em .9em;border-radius:999px}
+.turn .dot{width:.9em;height:.9em;border-radius:50%}
+.hbtns{display:flex;gap:.6vw}
+#board{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:auto repeat(5,1fr);gap:1vw;padding:0 2vw 1.2vh}
+.cat{background:var(--p700);border-bottom:4px solid var(--m500);border-radius:12px;padding:1.2vh .6vw;text-align:center;
+  font-weight:900;font-size:clamp(14px,1.55vw,28px);line-height:1.05;display:flex;flex-direction:column;justify-content:center}
+.cat small{display:block;font-weight:600;font-size:.55em;opacity:.8;margin-top:.2em}
+.tile{position:relative;border-radius:14px;background:linear-gradient(160deg,var(--p500),var(--p700));
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.25);
+  color:var(--m300);font-weight:900;font-size:clamp(26px,3.6vw,64px);display:flex;align-items:center;justify-content:center;
+  transition:transform .15s,filter .15s}
+.tile:hover:not(.used){transform:translateY(-4px) scale(1.02);filter:brightness(1.15)}
+.tile.used{background:rgba(0,0,0,.22);box-shadow:none;color:rgba(255,255,255,.18);cursor:default}
+.tile .dots{position:absolute;bottom:8%;left:0;right:0;display:flex;justify-content:center;gap:4px}
+.tile .dots i{width:clamp(8px,.9vw,16px);height:clamp(8px,.9vw,16px);border-radius:50%}
+#scores{display:flex;gap:1vw;padding:0 2vw 2vh}
+.sc{flex:1;position:relative;background:rgba(0,0,0,.25);border-radius:14px;padding:1vh 1vw;border-top:6px solid;transition:transform .3s,box-shadow .3s}
+.sc.active{transform:translateY(-6px);box-shadow:0 0 0 3px #fff,0 10px 30px rgba(0,0,0,.35)}
+.sc .nm{font-weight:700;font-size:clamp(14px,1.3vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .pt{font-weight:900;font-size:clamp(26px,3vw,54px);line-height:1}
+.sc .adj{position:absolute;top:6px;right:6px;display:none;gap:4px}
+.sc:hover .adj{display:flex}
+.sc .adj button{background:rgba(255,255,255,.15);color:#fff;font-weight:900;width:2em;height:2em;border-radius:8px;font-size:clamp(11px,.9vw,15px)}
+.float{position:absolute;right:12%;top:0;font-weight:900;font-size:clamp(22px,2.4vw,42px);animation:up 1.4s forwards;pointer-events:none}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-80px)}}
+
+/* ---------- FRAGE ---------- */
+#qv{z-index:5;background:linear-gradient(160deg,#062f37,#0a4652);padding:3vh 3vw;animation:zoomIn .35s ease}
+@keyframes zoomIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.qtop{display:flex;align-items:center;gap:1vw}
+.chip{background:var(--p700);border:2px solid var(--p300);padding:.25em .9em;border-radius:999px;font-weight:700;font-size:clamp(16px,1.5vw,26px)}
+.chip.pts{background:var(--m500);border-color:var(--m300)}
+.chip.sp{background:#fff;color:var(--p800);border-color:#fff;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.qturn{margin-left:auto;font-size:clamp(16px,1.5vw,26px);font-weight:700;opacity:.85}
+.qmain{flex:1;display:grid;grid-template-columns:1fr auto;gap:3vw;align-items:center;min-height:0}
+.qtext{font-size:clamp(22px,2.6vw,46px);font-weight:700;color:var(--p100)}
+.qterm{font-size:clamp(40px,6.4vw,120px);font-weight:700;margin-top:2vh;line-height:1.15;
+  background:rgba(255,255,255,.06);border-radius:20px;padding:2.5vh 2vw;border-left:10px solid var(--m500)}
+.timer{position:relative;width:clamp(140px,15vw,280px);height:clamp(140px,15vw,280px)}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(44px,5vw,96px);font-weight:900}
+.timer.low .num{color:#ff8a80;animation:pulse .5s infinite alternate}
+.timer.hide{visibility:hidden}
+.answer{margin-top:2vh;background:var(--m100);color:var(--ink);border-radius:18px;padding:2vh 2vw;animation:zoomIn .3s}
+.answer .res{font-size:clamp(32px,4.4vw,80px);font-weight:900;color:#B05A0C;line-height:1.15}
+.answer ol{margin-top:1vh;padding-left:1.4em;font-size:clamp(17px,1.7vw,30px);line-height:1.4}
+.qbot{display:flex;align-items:center;gap:1vw;flex-wrap:wrap;margin-top:1.5vh}
+.award{display:flex;gap:.8vw;flex-wrap:wrap;flex:1}
+.aw{display:flex;align-items:center;gap:.4em;background:rgba(0,0,0,.3);border-radius:12px;padding:.35em .5em .35em .8em;border-left:6px solid}
+.aw .n{font-weight:700;font-size:clamp(14px,1.25vw,22px);margin-right:.3em;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw button{font-weight:900;font-size:clamp(14px,1.2vw,21px);padding:.3em .6em;border-radius:9px;color:#fff;background:rgba(255,255,255,.12)}
+.aw button.okb.on{background:var(--ok)} .aw button.half.on{background:#7a9b3e} .aw button.badb.on{background:var(--bad)}
+.act{background:var(--m500);color:#fff;font-weight:900;font-size:clamp(18px,1.8vw,32px);padding:.45em 1.3em;border-radius:14px;box-shadow:0 5px 0 #b05a0c}
+.act.sec{background:var(--p500);box-shadow:0 5px 0 var(--p700)}
+.act:active{transform:translateY(3px);box-shadow:0 2px 0 #b05a0c}
+.keys{font-size:clamp(11px,.85vw,14px);opacity:.55;width:100%;text-align:right}
+
+/* Sonderfeld-Splash */
+#splash{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle,rgba(232,134,42,.95),rgba(176,90,12,.98));}
+#splash .big{font-size:clamp(70px,13vw,240px);font-weight:900;letter-spacing:-.02em;animation:slam .6s cubic-bezier(.2,1.6,.4,1)}
+#splash .sub{font-size:clamp(20px,2.6vw,46px);font-weight:700;margin-top:1vh;text-align:center;max-width:80vw}
+@keyframes slam{from{transform:scale(3) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- SIEGEREHRUNG ---------- */
+#end{align-items:center;justify-content:center;gap:3vh;z-index:6;background:linear-gradient(160deg,var(--p800),var(--p900))}
+#end h2{font-size:clamp(40px,6vw,110px);font-weight:900}
+#end h2 span{color:var(--m500)}
+.podium{display:flex;align-items:flex-end;gap:2vw}
+.pod{display:flex;flex-direction:column;align-items:center;width:clamp(140px,16vw,300px)}
+.pod .who{font-weight:900;font-size:clamp(18px,2vw,36px);text-align:center;margin-bottom:.4em}
+.pod .pp{font-weight:700;font-size:clamp(16px,1.6vw,28px);opacity:.85;margin-bottom:.4em}
+.pod .blk{width:100%;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:1vh;
+  font-size:clamp(40px,5vw,90px);font-weight:900;animation:grow 1s ease both}
+@keyframes grow{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.rest{display:flex;gap:2vw;font-size:clamp(16px,1.5vw,26px);opacity:.85}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="floaters"></div>
+
+<!-- ===== START ===== -->
+<section id="setup" class="screen">
+  <div class="logo">
+    <div class="kicker">Mathematik · Jahrgangsstufe 7</div>
+    <h1>Term<span>-</span>Arena</h1>
+    <p>Zusammenfassen · Kommutativ-, Assoziativ- und Distributivgesetz</p>
+  </div>
+  <div class="panel">
+    <div class="row"><div class="lbl">Teams</div><div class="seg" id="segTeams"></div></div>
+    <div class="row"><div id="teamInputs"></div></div>
+    <div class="row">
+      <div class="lbl">Aufgabenbrett</div><div class="seg" id="segSet"></div>
+      <div class="lbl" style="min-width:auto;margin-left:1vw">Zeit</div><div class="seg" id="segTime"></div>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="optSpecial" checked> Sonderfelder (Doppelt, Alle ran!)</label>
+      <label class="chk"><input type="checkbox" id="optMinus"> Minuspunkte bei falscher Antwort</label>
+      <label class="chk"><input type="checkbox" id="optSound" checked> Töne</label>
+    </div>
+  </div>
+  <div class="panel rules">
+    <b>So geht’s:</b> Die Teams wählen reihum ein Feld. Das Team am Zug berät sich und nennt die Antwort.
+    Richtig? Volle Punkte. Falsch? Die anderen Teams dürfen <b>klauen</b> (halbe Punkte, Knopf „½“).
+    <b>Doppelt</b>-Felder zählen doppelt, bei <b>Alle ran!</b> schreiben alle Teams die Lösung auf, jedes richtige Team punktet.
+    &nbsp;Tasten: <b>Leertaste</b> Timer, <b>L</b> Lösung, <b>Esc</b> zurück, <b>F</b> Vollbild.
+  </div>
+  <div style="display:flex;gap:1vw;align-items:center">
+    <button class="bigbtn" id="btnStart">Spiel starten</button>
+    <button class="ghost hidden" id="btnResume">Letztes Spiel fortsetzen</button>
+  </div>
+</section>
+
+<!-- ===== BRETT ===== -->
+<section id="game" class="screen hidden">
+  <header>
+    <div class="mini">Term<span>-</span>Arena</div>
+    <div class="turn"><span>am Zug:</span><span class="dot" id="turnDot"></span><span id="turnName"></span></div>
+    <div class="hbtns">
+      <button class="ghost" id="btnFull" title="Vollbild (F)">⛶</button>
+      <button class="ghost" id="btnEnd">Siegerehrung</button>
+      <button class="ghost" id="btnMenu">Menü</button>
+    </div>
+  </header>
+  <div id="board"></div>
+  <div id="scores"></div>
+</section>
+
+<!-- ===== FRAGE ===== -->
+<section id="qv" class="screen hidden">
+  <div class="qtop">
+    <span class="chip" id="qCat"></span><span class="chip pts" id="qPts"></span><span class="chip sp hidden" id="qSp"></span>
+    <span class="qturn" id="qTurn"></span>
+  </div>
+  <div class="qmain">
+    <div>
+      <div class="qtext" id="qText"></div>
+      <div class="qterm" id="qTerm"></div>
+      <div class="answer hidden" id="qAns"><div class="res" id="qRes"></div><ol id="qSteps"></ol></div>
+    </div>
+    <div class="timer" id="timer">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>
+        <circle id="tRing" cx="60" cy="60" r="52" fill="none" stroke="#E8862A" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+      <div class="num" id="tNum"></div>
+    </div>
+  </div>
+  <div class="qbot">
+    <div class="award hidden" id="award"></div>
+    <button class="act sec" id="btnTimer">▶ Timer</button>
+    <button class="act" id="btnReveal">Lösung zeigen</button>
+    <button class="act hidden" id="btnDone">Weiter ➜</button>
+    <div class="keys">Leertaste Timer · L Lösung · Esc zurück ohne Wertung</div>
+  </div>
+</section>
+
+<div id="splash" class="hidden"><div class="big" id="spBig"></div><div class="sub" id="spSub"></div></div>
+
+<!-- ===== SIEGEREHRUNG ===== -->
+<section id="end" class="screen hidden">
+  <h2>Sieger<span>ehrung</span></h2>
+  <div class="podium" id="podium"></div>
+  <div class="rest" id="rest"></div>
+  <div style="display:flex;gap:1vw"><button class="ghost" id="btnBack">Zurück zum Brett</button><button class="ghost" id="btnNew">Neues Spiel</button></div>
+</section>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ============================================================
+   AUFGABEN · zwei Bretter (A und B), je 5 Kategorien × 5 Stufen
+   Mathe in t/a und zwischen $…$: ^2 = Hochzahl, - wird zu −
+   ============================================================ */
+const CATS=[
+  {name:'Zusammen­fassen', sub:'gleichartige Terme'},
+  {name:'Gesetz-Detektiv', sub:'Welches Rechengesetz?'},
+  {name:'Klammer auf!', sub:'Ausmultiplizieren'},
+  {name:'Klammer zu!', sub:'Ausklammern'},
+  {name:'Fehler­jagd', sub:'Finde den Fehler'}
+];
+const Q={
+A:[
+ [ // Zusammenfassen
+  {q:'Fasse zusammen.',t:'3a + 5a - 2a',a:'6a',s:['Alle Summanden sind gleichartig (nur $a$).','$3 + 5 - 2 = 6$, also $6a$.']},
+  {q:'Fasse zusammen.',t:'4x + 3y - x + 2y',a:'3x + 5y',s:['Ordnen: $4x - x + 3y + 2y$','$x$-Glieder: $4 - 1 = 3$, $y$-Glieder: $3 + 2 = 5$']},
+  {q:'Fasse zusammen.',t:'2,5b - 0,5 + b + 3',a:'3,5b + 2,5',s:['$b$-Glieder: $2,5b + b = 3,5b$','Zahlen: $-0,5 + 3 = 2,5$']},
+  {q:'Fasse zusammen.',t:'3x^2 + 2x - x^2 + 5x',a:'2x^2 + 7x',s:['$x^2$ und $x$ sind nicht gleichartig!','$3x^2 - x^2 = 2x^2$ und $2x + 5x = 7x$']},
+  {q:'Fasse zusammen.',t:'4ab - 2a + 3ba - a + 5',a:'7ab - 3a + 5',s:['$ba = ab$ (Kommutativgesetz), also $4ab + 3ab = 7ab$','$-2a - a = -3a$, die $5$ bleibt']}
+ ],
+ [ // Gesetz-Detektiv
+  {q:'Welches Rechengesetz wurde verwendet?',t:'7 + x = x + 7',a:'Kommutativgesetz',s:['Die Summanden wurden vertauscht.','Kommutativgesetz der Addition']},
+  {q:'Welches Rechengesetz wurde verwendet?',t:'(a · 4) · b = a · (4 · b)',a:'Assoziativgesetz',s:['Reihenfolge gleich, nur die Klammern sind verschoben.','Assoziativgesetz der Multiplikation']},
+  {q:'Welches Rechengesetz wurde verwendet?',t:'5 · (x + 3) = 5x + 15',a:'Distributivgesetz',s:['Der Faktor $5$ wird mit jedem Summanden der Klammer multipliziert.','Distributivgesetz (Ausmultiplizieren)']},
+  {q:'Rechne geschickt im Kopf. Welche Gesetze helfen?',t:'25 · 17 · 4',a:'1700',s:['Kommutativgesetz: $25 · 4 · 17$','Assoziativgesetz: $(25 · 4) · 17 = 100 · 17 = 1700$']},
+  {q:'Welche Gesetze stecken in dieser Umformung?',t:'3x + 5 + 2x = 3x + 2x + 5 = 5x + 5',a:'Kommutativ- und Distributivgesetz',s:['$5 + 2x = 2x + 5$: Kommutativgesetz','$3x + 2x = (3 + 2) · x$: Distributivgesetz']}
+ ],
+ [ // Klammer auf
+  {q:'Multipliziere aus.',t:'4(x + 2)',a:'4x + 8',s:['$4 · x + 4 · 2$','$= 4x + 8$']},
+  {q:'Multipliziere aus.',t:'-3(a - 5)',a:'-3a + 15',s:['$(-3) · a + (-3) · (-5)$','Minus mal Minus ergibt Plus: $-3a + 15$']},
+  {q:'Multipliziere aus.',t:'2x(3x - 4)',a:'6x^2 - 8x',s:['$2x · 3x = 6x^2$','$2x · (-4) = -8x$']},
+  {q:'Löse die Klammer auf und fasse zusammen.',t:'5 - (2y - 7)',a:'12 - 2y',s:['Minusklammer: alle Vorzeichen umdrehen: $5 - 2y + 7$','$5 + 7 = 12$, also $12 - 2y$']},
+  {q:'Multipliziere aus und fasse zusammen.',t:'(x + 3)(x + 2)',a:'x^2 + 5x + 6',s:['Jeder mit jedem: $x · x + x · 2 + 3 · x + 3 · 2$','$x^2 + 2x + 3x + 6 = x^2 + 5x + 6$']}
+ ],
+ [ // Klammer zu
+  {q:'Klammere aus.',t:'6x + 12',a:'6(x + 2)',s:['Gemeinsamer Faktor: $6$','$6 · x + 6 · 2 = 6(x + 2)$']},
+  {q:'Klammere aus.',t:'15a - 10b',a:'5(3a - 2b)',s:['Größter gemeinsamer Faktor: $5$','$5 · 3a - 5 · 2b = 5(3a - 2b)$']},
+  {q:'Klammere aus.',t:'x^2 + 7x',a:'x(x + 7)',s:['$x^2 = x · x$, gemeinsamer Faktor: $x$','$x · x + x · 7 = x(x + 7)$']},
+  {q:'Klammere so viel wie möglich aus.',t:'8ab - 12a',a:'4a(2b - 3)',s:['Gemeinsam: Zahl $4$ und Variable $a$','$4a · 2b - 4a · 3 = 4a(2b - 3)$']},
+  {q:'Klammere so viel wie möglich aus.',t:'6x^2y + 9xy^2',a:'3xy(2x + 3y)',s:['Gemeinsam: $3$, ein $x$ und ein $y$','$3xy · 2x + 3xy · 3y = 3xy(2x + 3y)$']}
+ ],
+ [ // Fehlerjagd
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'3(x + 4) = 3x + 4',a:'3x + 12',s:['Die $4$ wurde nicht mit $3$ multipliziert.','Richtig: $3 · x + 3 · 4 = 3x + 12$']},
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'5a + 3b = 8ab',a:'5a + 3b',s:['$5a$ und $3b$ sind nicht gleichartig.','Man kann nicht zusammenfassen, $5a + 3b$ bleibt so stehen.']},
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'x · x · x = 3x',a:'x^3',s:['$3x$ wäre $x + x + x$.','Ein Produkt gleicher Faktoren schreibt man als Potenz: $x^3$']},
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'-(4a - 2) = -4a - 2',a:'-4a + 2',s:['Bei der Minusklammer drehen sich alle Vorzeichen um.','Aus $-2$ wird $+2$: $-4a + 2$']},
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'2a + 3a · 4 = 20a',a:'14a',s:['Punkt vor Strich: zuerst $3a · 4 = 12a$','$2a + 12a = 14a$']}
+ ]
+],
+B:[
+ [
+  {q:'Fasse zusammen.',t:'7y - 2y + y',a:'6y',s:['$y$ bedeutet $1y$.','$7 - 2 + 1 = 6$, also $6y$']},
+  {q:'Fasse zusammen.',t:'5a + 2b + 3a - 4b',a:'8a - 2b',s:['$a$-Glieder: $5a + 3a = 8a$','$b$-Glieder: $2b - 4b = -2b$']},
+  {q:'Fasse zusammen.',t:'1,5x + 4 - 0,5x - 6',a:'x - 2',s:['$x$-Glieder: $1,5x - 0,5x = 1x = x$','Zahlen: $4 - 6 = -2$']},
+  {q:'Fasse zusammen.',t:'6a^2 - 3a + 2a^2 - a',a:'8a^2 - 4a',s:['$a^2$ und $a$ getrennt zusammenfassen.','$6a^2 + 2a^2 = 8a^2$ und $-3a - a = -4a$']},
+  {q:'Fasse zusammen.',t:'3xy + 2x - xy + 4yx - 5x',a:'6xy - 3x',s:['$yx = xy$: $3xy - xy + 4xy = 6xy$','$2x - 5x = -3x$']}
+ ],
+ [
+  {q:'Welches Rechengesetz wurde verwendet?',t:'3 · a = a · 3',a:'Kommutativgesetz',s:['Die Faktoren wurden vertauscht.','Kommutativgesetz der Multiplikation']},
+  {q:'Welches Rechengesetz wurde verwendet?',t:'(x + 5) + 2 = x + (5 + 2)',a:'Assoziativgesetz',s:['Nur die Klammern wurden verschoben.','Assoziativgesetz der Addition']},
+  {q:'Welches Rechengesetz wurde verwendet?',t:'4a + 4b = 4(a + b)',a:'Distributivgesetz',s:['Der gemeinsame Faktor $4$ wurde ausgeklammert.','Distributivgesetz (Ausklammern)']},
+  {q:'Rechne geschickt im Kopf. Welche Gesetze helfen?',t:'38 + 47 + 12',a:'97',s:['Kommutativgesetz: $38 + 12 + 47$','Assoziativgesetz: $(38 + 12) + 47 = 50 + 47 = 97$']},
+  {q:'Gilt das Kommutativgesetz auch für die Subtraktion? Begründe mit einem Beispiel.',t:'a - b  =  b - a ?',a:'Nein',s:['Gegenbeispiel: $7 - 3 = 4$, aber $3 - 7 = -4$','Für Subtraktion und Division gilt es nicht.']}
+ ],
+ [
+  {q:'Multipliziere aus.',t:'6(a + 3)',a:'6a + 18',s:['$6 · a + 6 · 3$','$= 6a + 18$']},
+  {q:'Multipliziere aus.',t:'-2(x + 7)',a:'-2x - 14',s:['$(-2) · x + (-2) · 7$','$= -2x - 14$']},
+  {q:'Multipliziere aus.',t:'3a(2a + 5)',a:'6a^2 + 15a',s:['$3a · 2a = 6a^2$','$3a · 5 = 15a$']},
+  {q:'Löse die Klammer auf und fasse zusammen.',t:'4x - (x - 3) + 2',a:'3x + 5',s:['Minusklammer: $4x - x + 3 + 2$','$3x + 5$']},
+  {q:'Multipliziere aus und fasse zusammen.',t:'(a + 4)(a - 1)',a:'a^2 + 3a - 4',s:['Jeder mit jedem: $a · a - a · 1 + 4 · a - 4 · 1$','$a^2 - a + 4a - 4 = a^2 + 3a - 4$']}
+ ],
+ [
+  {q:'Klammere aus.',t:'5a + 20',a:'5(a + 4)',s:['Gemeinsamer Faktor: $5$','$5 · a + 5 · 4 = 5(a + 4)$']},
+  {q:'Klammere aus.',t:'14x - 21y',a:'7(2x - 3y)',s:['Größter gemeinsamer Faktor: $7$','$7 · 2x - 7 · 3y = 7(2x - 3y)$']},
+  {q:'Klammere aus.',t:'a^2 - 9a',a:'a(a - 9)',s:['$a^2 = a · a$, gemeinsamer Faktor: $a$','$a · a - a · 9 = a(a - 9)$']},
+  {q:'Klammere so viel wie möglich aus.',t:'10xy + 15x',a:'5x(2y + 3)',s:['Gemeinsam: Zahl $5$ und Variable $x$','$5x · 2y + 5x · 3 = 5x(2y + 3)$']},
+  {q:'Klammere so viel wie möglich aus.',t:'12a^2b - 8ab^2',a:'4ab(3a - 2b)',s:['Gemeinsam: $4$, ein $a$ und ein $b$','$4ab · 3a - 4ab · 2b = 4ab(3a - 2b)$']}
+ ],
+ [
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'2(a + 5) = 2a + 5',a:'2a + 10',s:['Die $5$ wurde nicht mit $2$ multipliziert.','Richtig: $2 · a + 2 · 5 = 2a + 10$']},
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'4x + 3 = 7x',a:'4x + 3',s:['$4x$ und $3$ sind nicht gleichartig.','Nicht zusammenfassbar, $4x + 3$ bleibt so stehen.']},
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'a · a = 2a',a:'a^2',s:['$2a$ wäre $a + a$.','$a · a = a^2$']},
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'8 - (3x + 2) = 8 - 3x + 2',a:'6 - 3x',s:['Minusklammer: auch die $+2$ wird zu $-2$.','$8 - 3x - 2 = 6 - 3x$']},
+  {q:'Hier steckt ein Fehler! Wie lautet es richtig?',t:'3x · 4x = 12x',a:'12x^2',s:['Zahlen multiplizieren: $3 · 4 = 12$','Variablen multiplizieren: $x · x = x^2$, also $12x^2$']}
+ ]
+]};
+
+/* ============================================================ */
+const COLORS=['#E8862A','#3E9B4F','#4FA3E0','#E05D8B','#F2C744','#9B6FD6'];
+const DEFAULT_NAMES=['Team Orange','Team Grün','Team Blau','Team Pink','Team Gelb','Team Lila'];
+const $=id=>document.getElementById(id);
+let S=null;            // Spielstand
+let cfg={teams:4,set:'A',time:45};
+let cur=null, tmr=null, tLeft=0, tRun=false;
+
+function fm(s){ // Mathe formatieren
+  let h=s.replace(/-/g,'−').replace(/[a-z]/g,m=>'<i class="v">'+m+'</i>');
+  return h.replace(/\^(\d+)/g,'<sup>$1</sup>');
+}
+function fmText(s){return s.split('$').map((p,i)=>i%2?fm(p):p).join('');}
+
+/* ---------- Töne ---------- */
+let AC=null;
+function beep(f=660,d=.12,type='sine',vol=.15){
+  if(!$('optSound').checked)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}
+}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.18),i*140));
+
+/* ---------- Hintergrund ---------- */
+(function(){const t=['3a + 5a','x · y = y · x','4(x + 2)','a + b','2x²','(a + b) + c','6x + 12','ab = ba','−(x − 3)','5y'];
+  const box=$('floaters');for(let i=0;i<14;i++){const d=document.createElement('div');d.className='fl';d.textContent=t[i%t.length];
+  d.style.left=(Math.random()*90)+'vw';d.style.animationDuration=(25+Math.random()*25)+'s';d.style.animationDelay=(-Math.random()*40)+'s';box.appendChild(d);}})();
+
+/* ---------- Setup ---------- */
+function seg(id,vals,key,labels){
+  const el=$(id);el.innerHTML='';
+  vals.forEach((v,i)=>{const b=document.createElement('button');b.textContent=labels?labels[i]:v;if(cfg[key]===v)b.classList.add('on');
+    b.onclick=()=>{cfg[key]=v;seg(id,vals,key,labels);if(key==='teams')teamInputs();};el.appendChild(b);});
+}
+function teamInputs(){
+  const box=$('teamInputs');const old=[...box.querySelectorAll('input')].map(i=>i.value);box.innerHTML='';
+  for(let i=0;i<cfg.teams;i++){const d=document.createElement('div');d.className='tin';
+    d.innerHTML=`<span class="dot" style="background:${COLORS[i]}"></span><input maxlength="18" value="${old[i]??DEFAULT_NAMES[i]}">`;box.appendChild(d);}
+}
+seg('segTeams',[2,3,4,5,6],'teams');
+seg('segSet',['A','B'],'set',['Brett A','Brett B']);
+seg('segTime',[30,45,60,90,0],'time',['30 s','45 s','60 s','90 s','aus']);
+teamInputs();
+
+function save(){try{localStorage.setItem('termArena',JSON.stringify(S));}catch(e){}}
+try{if(localStorage.getItem('termArena'))$('btnResume').classList.remove('hidden');}catch(e){}
+
+function pickSpecials(){
+  const sp={};if(!$('optSpecial').checked)return sp;
+  const cands=[];for(let c=0;c<5;c++)for(let r=1;r<5;r++)cands.push(c+'-'+r);
+  cands.sort(()=>Math.random()-.5);
+  sp[cands[0]]='doppelt';sp[cands[1]]='doppelt';
+  // "Alle ran!" in anderen Spalten
+  let n=0;for(const k of cands.slice(2)){if(n>=2)break;if(Object.keys(sp).some(x=>x[0]===k[0]))continue;sp[k]='alle';n++;}
+  return sp;
+}
+$('btnStart').onclick=()=>{
+  const names=[...$('teamInputs').querySelectorAll('input')].map((i,k)=>i.value.trim()||DEFAULT_NAMES[k]);
+  S={set:cfg.set,time:cfg.time,minus:$('optMinus').checked,teams:names.map((n,i)=>({name:n,color:COLORS[i],score:0})),
+     used:{},special:pickSpecials(),turn:0};
+  save();fanfare();showGame();
+};
+$('btnResume').onclick=()=>{try{S=JSON.parse(localStorage.getItem('termArena'));}catch(e){} if(S)showGame();};
+
+/* ---------- Brett ---------- */
+function show(id){['setup','game','qv','end'].forEach(s=>$(s).classList.toggle('hidden',s!==id&&!(id==='qv'&&s==='game')));}
+function showGame(){show('game');renderBoard();renderScores();}
+function renderBoard(){
+  const b=$('board');b.innerHTML='';
+  CATS.forEach(c=>{const d=document.createElement('div');d.className='cat';d.innerHTML=c.name+'<small>'+c.sub+'</small>';b.appendChild(d);});
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const k=c+'-'+r,t=document.createElement('button');t.className='tile';
+    const u=S.used[k];
+    if(u){t.classList.add('used');t.innerHTML=(r+1)*100+'<div class="dots">'+u.map(i=>`<i style="background:${S.teams[i].color}"></i>`).join('')+'</div>';}
+    else{t.textContent=(r+1)*100;t.onclick=()=>openQ(c,r);}
+    b.appendChild(t);
+  }
+  const tm=S.teams[S.turn];$('turnDot').style.background=tm.color;$('turnName').textContent=tm.name;
+}
+function renderScores(){
+  const box=$('scores');box.innerHTML='';
+  S.teams.forEach((t,i)=>{const d=document.createElement('div');d.className='sc'+(i===S.turn?' active':'');d.style.borderTopColor=t.color;d.id='sc'+i;
+    d.innerHTML=`<div class="nm">${esc(t.name)}</div><div class="pt">${t.score}</div>
+      <div class="adj"><button data-d="-50">−</button><button data-d="50">+</button></div>`;
+    d.querySelectorAll('.adj button').forEach(b=>b.onclick=e=>{e.stopPropagation();addPts(i,+b.dataset.d);});
+    d.onclick=()=>{S.turn=i;save();renderBoard();renderScores();};
+    box.appendChild(d);});
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function addPts(i,d){
+  S.teams[i].score+=d;save();renderScores();
+  const el=$('sc'+i);if(el){const f=document.createElement('div');f.className='float';f.textContent=(d>0?'+':'')+d;f.style.color=d>0?'#9be7a8':'#ff8a80';el.appendChild(f);}
+}
+
+/* ---------- Frage ---------- */
+function openQ(c,r){
+  const item=Q[S.set][c][r], sp=S.special[c+'-'+r]||null;
+  const pts=(r+1)*100*(sp==='doppelt'?2:1);
+  cur={c,r,item,sp,pts,marks:{}};
+  const go=()=>{
+    $('qCat').textContent=CATS[c].name.replace(/­/g,'');$('qPts').textContent=pts+' Punkte';
+    $('qSp').classList.toggle('hidden',!sp);$('qSp').textContent=sp==='doppelt'?'★ DOPPELT':'✋ ALLE RAN!';
+    $('qTurn').innerHTML=sp==='alle'?'Alle Teams schreiben mit!':`am Zug: <span style="color:${S.teams[S.turn].color}">${esc(S.teams[S.turn].name)}</span>`;
+    $('qText').textContent=item.q;$('qTerm').innerHTML=fm(item.t);
+    $('qAns').classList.add('hidden');$('award').classList.add('hidden');$('btnDone').classList.add('hidden');
+    $('btnReveal').classList.remove('hidden');$('btnTimer').classList.remove('hidden');
+    resetTimer();show('qv');
+    if(S.time) startTimer();
+  };
+  if(sp){splash(sp,go);}else go();
+}
+function splash(sp,cb){
+  $('spBig').textContent=sp==='doppelt'?'DOPPELT!':'ALLE RAN!';
+  $('spSub').textContent=sp==='doppelt'?'Dieses Feld zählt doppelte Punkte.':'Alle Teams schreiben ihre Lösung auf. Jedes richtige Team punktet!';
+  $('splash').classList.remove('hidden');fanfare();
+  setTimeout(()=>{$('splash').classList.add('hidden');cb();},2300);
+}
+function resetTimer(){
+  clearInterval(tmr);tRun=false;tLeft=S.time;
+  $('timer').classList.toggle('hide',!S.time);$('timer').classList.remove('low');
+  $('tNum').textContent=tLeft;$('tRing').style.strokeDashoffset=0;$('btnTimer').textContent='▶ Timer';
+  $('btnTimer').classList.toggle('hidden',!S.time);
+}
+function startTimer(){
+  if(!S.time||tLeft<=0)return;tRun=true;$('btnTimer').textContent='❚❚ Pause';
+  tmr=setInterval(()=>{tLeft--;$('tNum').textContent=tLeft;
+    $('tRing').style.strokeDashoffset=326.7*(1-tLeft/S.time);
+    if(tLeft<=5&&tLeft>0){$('timer').classList.add('low');beep(880,.08,'square',.08);}
+    if(tLeft<=0){clearInterval(tmr);tRun=false;$('tNum').textContent='Zeit!';$('tNum').style.fontSize='';beep(220,.6,'sawtooth',.15);$('btnTimer').textContent='▶ Timer';}
+  },1000);
+}
+function toggleTimer(){if(!S.time)return;if(tRun){clearInterval(tmr);tRun=false;$('btnTimer').textContent='▶ Timer';}else startTimer();}
+$('btnTimer').onclick=toggleTimer;
+
+function reveal(){
+  if(!cur||!$('qAns').classList.contains('hidden'))return;
+  clearInterval(tmr);tRun=false;
+  $('qRes').innerHTML=fm(cur.item.a);
+  $('qSteps').innerHTML=cur.item.s.map(x=>'<li>'+fmText(x)+'</li>').join('');
+  $('qAns').classList.remove('hidden');$('btnReveal').classList.add('hidden');$('btnTimer').classList.add('hidden');
+  beep(784,.15,'triangle');setTimeout(()=>beep(1047,.25,'triangle'),120);
+  renderAward();$('award').classList.remove('hidden');$('btnDone').classList.remove('hidden');
+}
+$('btnReveal').onclick=reveal;
+function renderAward(){
+  const box=$('award');box.innerHTML='';
+  S.teams.forEach((t,i)=>{const d=document.createElement('div');d.className='aw';d.style.borderLeftColor=t.color;
+    const m=cur.marks[i];
+    let h=`<span class="n">${esc(t.name)}</span><button class="okb${m==='ok'?' on':''}" title="richtig">✓ ${cur.pts}</button>`;
+    if(cur.sp!=='alle')h+=`<button class="half${m==='half'?' on':''}" title="geklaut">½</button>`;
+    if(S.minus)h+=`<button class="badb${m==='bad'?' on':''}" title="falsch">✗</button>`;
+    d.innerHTML=h;
+    d.querySelector('.okb').onclick=()=>mark(i,'ok');
+    if(d.querySelector('.half'))d.querySelector('.half').onclick=()=>mark(i,'half');
+    if(d.querySelector('.badb'))d.querySelector('.badb').onclick=()=>mark(i,'bad');
+    box.appendChild(d);});
+}
+function mark(i,v){cur.marks[i]=cur.marks[i]===v?null:v;if(cur.marks[i]==='ok'||cur.marks[i]==='half')beep(988,.12,'triangle');renderAward();}
+function done(){
+  const half=Math.round(cur.pts/2/10)*10, got=[];
+  Object.entries(cur.marks).forEach(([i,v])=>{i=+i;
+    if(v==='ok'){S.teams[i].score+=cur.pts;got.push(i);}
+    else if(v==='half'){S.teams[i].score+=half;got.push(i);}
+    else if(v==='bad'){S.teams[i].score-=half;}});
+  S.used[cur.c+'-'+cur.r]=got;
+  S.turn=(S.turn+1)%S.teams.length;cur=null;save();clearInterval(tmr);
+  showGame();
+  if(got.length)fanfare();
+  if(Object.keys(S.used).length===25)setTimeout(endGame,900);
+}
+$('btnDone').onclick=done;
+function back(){if(!cur)return;clearInterval(tmr);cur=null;showGame();}
+
+/* ---------- Ende ---------- */
+function endGame(){
+  show('end');const r=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const order=[1,0,2], h=['42vh','30vh','22vh'], med=['1','2','3'];
+  $('podium').innerHTML=order.filter(k=>r[k]).map(k=>`<div class="pod"><div class="who">${esc(r[k].name)}</div><div class="pp">${r[k].score} Punkte</div>
+    <div class="blk" style="height:${h[k]};background:${r[k].color};animation-delay:${(2-k)*.35}s">${med[k]}</div></div>`).join('');
+  $('rest').innerHTML=r.slice(3).map((t,k)=>`<span>${k+4}. ${esc(t.name)} · ${t.score}</span>`).join('');
+  fanfare();setTimeout(fanfare,700);confetti();
+}
+$('btnEnd').onclick=endGame;
+$('btnBack').onclick=()=>{stopConf=true;showGame();};
+$('btnNew').onclick=()=>{stopConf=true;show('setup');};
+$('btnMenu').onclick=()=>{show('setup');try{if(localStorage.getItem('termArena'))$('btnResume').classList.remove('hidden');}catch(e){}};
+
+let stopConf=false;
+function confetti(){
+  const cv=$('confetti'),ctx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;stopConf=false;
+  const P=[...Array(220)].map(()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,w:6+Math.random()*8,h:10+Math.random()*10,
+    c:COLORS[Math.floor(Math.random()*6)],vy:2+Math.random()*4,vx:-1.5+Math.random()*3,a:Math.random()*6,va:-.1+Math.random()*.2}));
+  let f=0;(function loop(){ctx.clearRect(0,0,cv.width,cv.height);
+    P.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=p.va;if(p.y>cv.height&&f<400){p.y=-20;p.x=Math.random()*cv.width;}
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+    f++;if(!stopConf&&f<700)requestAnimationFrame(loop);else ctx.clearRect(0,0,cv.width,cv.height);})();
+}
+
+/* ---------- Tastatur & Vollbild ---------- */
+function full(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}catch(e){}}
+$('btnFull').onclick=full;
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const inQ=!$('qv').classList.contains('hidden');
+  if(e.key==='f'||e.key==='F')full();
+  if(inQ){
+    if(e.code==='Space'){e.preventDefault();toggleTimer();}
+    if(e.key==='l'||e.key==='L')reveal();
+    if(e.key==='Enter'){e.preventDefault();if($('qAns').classList.contains('hidden'))reveal();else done();}
+    if(e.key==='Escape'&&$('qAns').classList.contains('hidden'))back();
+  }
+});
+</script>
+</body>
+</html>

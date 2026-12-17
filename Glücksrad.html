@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glücksrad</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--surface:#fff;--ink:#16181d;--muted:#5b6270;--border:#d5d9e2;--accent:#364fc7;--on-accent:#fff;--field:#f6f7fa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141a;--surface:#1b1e27;--ink:#eceef3;--muted:#9aa1b2;--border:#2e3342;--accent:#7c93ff;--on-accent:#10131c;--field:#151821}}
+:root[data-theme="dark"]{--bg:#12141a;--surface:#1b1e27;--ink:#eceef3;--muted:#9aa1b2;--border:#2e3342;--accent:#7c93ff;--on-accent:#10131c;--field:#151821}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.app{max-width:1080px;margin:0 auto;padding:24px 18px 40px;display:grid;gap:28px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+@media (max-width:820px){.app{grid-template-columns:1fr}}
+h1{grid-column:1/-1;margin:0;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+.stage{display:flex;flex-direction:column;align-items:center;gap:16px}
+.wheelbox{width:min(100%,560px);aspect-ratio:1}
+canvas{width:100%;height:100%;display:block}
+.spin{font:inherit;font-weight:800;font-size:1.2rem;padding:14px 44px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);cursor:pointer;transition:transform .12s}
+.spin:active:not(:disabled){transform:scale(.96)}
+.spin:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#result{min-height:3.2rem;margin:0;text-align:center;font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800;overflow-wrap:anywhere}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+label,h2{font-weight:600;font-size:1rem;margin:0}
+textarea{width:100%;min-height:220px;resize:vertical;font:inherit;font-size:.95rem;color:var(--ink);background:var(--field);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.hint{margin:0;color:var(--muted);font-size:.88rem}
+ol{margin:0;padding-left:1.4rem;max-height:170px;overflow:auto;font-size:.95rem}
+.ghost{align-self:flex-start;font:inherit;font-size:.88rem;color:var(--ink);background:transparent;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer}
+dialog{border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--ink);padding:24px;max-width:420px;width:calc(100% - 36px)}
+dialog::backdrop{background:rgba(10,12,18,.55)}
+dialog h3{margin:0 0 6px;font-size:1.25rem}
+dialog p{margin:0 0 18px;color:var(--muted);overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1;min-width:140px;font:inherit;font-weight:600;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--field);color:var(--ink);cursor:pointer}
+.row button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+</style>
+<script type='text/javascript' nonce='oWcNedIR4ViW6e7oT8329Q==' src='https://c7528949-5f0c-4240-a76d-9e2a4ddd904f.frame.claudeusercontent.com/50HI_D3UXl9TC6XNbpexpmHje4EA0RSMfoFcx9kLgFUIvSIpla0dMLnscVfbn22AOSu5H54xlB-OkEGpMBsKPlc3BsH7ZAXvZl2UUxuuDv8gM9AOxW8msuP4Pm4-s_ZI6h5AhOnFtrSLv1C-ixGZWJylJNs47J7Dc1FBDWkLcfMPzpBKaQvGrNd28sDLPDwbh6kDGmPBm4NUPYE4Ulh0aQXO-3GDTrcXGhbn9HdhBNhkil9X8fg6PxeaobHrEOvtCRFY1tASR7IohCMaal0jnU5pMc7HcnfVIfppVgg-pA-caDwricd4Ai4G288NL1UTMM5TaV8dw7bWJ_WVWhmRSBGYoBxQREc4nH1YMOSo6YbbsY6pGJGV0UPlhRjK9bdWlVom_VMm47VXeYoiylthJKSQiT03URVKvLPcuJSXdm2I6sYNF-4g1ICCMOhzA67z3ybhejgm2yoYfBKrWoHT7BU67k9YqHupsQ6Qgf8L7fPuCkrowg4d7clZroMmcamLYA7N9FfLBSiqoibLP_S9niEJracbNBYMtgOIDmjeQFDpHyCvx4MSIJrf7yuHgoM-LxoquwVRK0XzjPJPoVZ0Oh5hNlYTs-EGcUyQTVU2lA0GiYd0XY6Df4LnO_OHpyhxocwiqsRzNlmdDKxxbIuJn2UHlLe9MkX07sLrkhQwz8QS2nQvCG1KqWHm2Cl5hcHY6ARqWJCnM1lUghgfK7xcpg'></script></head>
+<body>
+<main class="app">
+<h1>Glücksrad</h1>
+<section class="stage">
+  <div class="wheelbox" id="box"><canvas id="cv" aria-label="Glücksrad"></canvas></div>
+  <button class="spin" id="spin">Drehen</button>
+  <p id="result" aria-live="polite"></p>
+</section>
+<aside class="panel">
+  <label for="list">Einträge, eine Zeile pro Sektor</label>
+  <textarea id="list" spellcheck="false">Alina
+Ben
+Clara
+David
+Emma
+Felix
+Greta
+Hannes</textarea>
+  <p class="hint" id="count"></p>
+  <h2>Bereits gezogen</h2>
+  <ol id="hist"></ol>
+  <button class="ghost" id="clr">Verlauf leeren</button>
+</aside>
+</main>
+<dialog id="dlg">
+  <h3>Wie soll es weitergehen?</h3>
+  <p id="dlgtxt"></p>
+  <div class="row">
+    <button id="keep">Im Rad lassen</button>
+    <button id="rem" class="primary">Aus Liste löschen</button>
+  </div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),list=$('list'),dlg=$('dlg');
+const PAL=['#364fc7','#0b7285','#2b8a3e','#c92a2a','#a61e4d','#5f3dc4','#b45309','#1864ab'];
+const TAU=Math.PI*2;
+let rot=0,spinning=false,last=null,win=-1,hist=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function items(){return list.value.split('\n').map((t,i)=>({t:t.trim(),i})).filter(x=>x.t)}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function color(i,n){return (i===n-1&&i>0&&i%PAL.length===0)?PAL[4]:PAL[i%PAL.length]}
+
+function resize(){
+  const s=$('box').clientWidth,d=window.devicePixelRatio||1;
+  cv.width=Math.round(s*d);cv.height=Math.round(s*d);
+  ctx.setTransform(d,0,0,d,0,0);draw();
+}
+
+function draw(){
+  const s=$('box').clientWidth,c=s/2,R=s/2-18,it=items(),n=it.length;
+  ctx.clearRect(0,0,s,s);
+  ctx.fillStyle=css('--surface');ctx.beginPath();ctx.arc(c,c,R+10,0,TAU);ctx.fill();
+  ctx.strokeStyle=css('--border');ctx.lineWidth=1.5;ctx.stroke();
+  if(!n){
+    ctx.fillStyle=css('--field');ctx.beginPath();ctx.arc(c,c,R,0,TAU);ctx.fill();
+    ctx.fillStyle=css('--muted');ctx.textAlign='center';ctx.font='600 18px "Bricolage Grotesque",system-ui,sans-serif';
+    ctx.fillText('Keine Einträge',c,c+6);return;
+  }
+  const a=TAU/n;
+  for(let i=0;i<n;i++){
+    const s0=rot+i*a;
+    ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,R,s0,s0+a);ctx.closePath();
+    ctx.fillStyle=color(i,n);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.save();ctx.translate(c,c);ctx.rotate(s0+a/2);
+    const fs=Math.max(9,Math.min(R*.1,a*R*.45));
+    ctx.font='600 '+fs+'px "Bricolage Grotesque",system-ui,sans-serif';
+    ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+    let t=it[i].t;const max=R*.68;
+    if(ctx.measureText(t).width>max){while(t.length>1&&ctx.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}
+    ctx.fillText(t,R-16,0);ctx.restore();
+  }
+  if(win>=0&&win<n){
+    const s0=rot+win*a;
+    ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,R,s0,s0+a);ctx.closePath();
+    ctx.lineWidth=5;ctx.strokeStyle=css('--ink');ctx.lineJoin='round';ctx.stroke();
+  }
+  ctx.beginPath();ctx.arc(c,c,R*.09,0,TAU);ctx.fillStyle=css('--surface');ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle=css('--accent');ctx.stroke();
+  ctx.beginPath();ctx.moveTo(c-15,2);ctx.lineTo(c+15,2);ctx.lineTo(c,38);ctx.closePath();
+  ctx.fillStyle=css('--accent');ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=css('--surface');ctx.stroke();
+}
+
+function updateUI(){
+  const n=items().length;
+  $('count').textContent=n+(n===1?' Sektor':' Sektoren')+(n<2?'. Für das Drehen werden mindestens 2 Einträge benötigt.':'.');
+  $('spin').disabled=spinning||n<2;
+  $('spin').textContent=last?'Nochmal drehen':'Drehen';
+  $('hist').innerHTML='';
+  hist.forEach(h=>{const li=document.createElement('li');li.textContent=h;$('hist').appendChild(li)});
+}
+
+function ask(text){
+  return new Promise(res=>{
+    $('dlgtxt').textContent='Gezogen wurde „'+text+'“. Soll dieser Eintrag beim nächsten Drehen wieder möglich sein?';
+    let out='cancel';
+    const done=v=>()=>{out=v;dlg.close()};
+    $('keep').onclick=done('keep');$('rem').onclick=done('remove');
+    dlg.onclose=()=>res(out);
+    dlg.showModal();
+  });
+}
+
+function removeLast(){
+  const it=items(),lines=list.value.split('\n');
+  lines.splice(it[last.idx].i,1);
+  list.value=lines.join('\n');
+}
+
+async function spin(){
+  if(spinning||items().length<2)return;
+  let it=items();
+  if(last&&it[last.idx]&&it[last.idx].t===last.text){
+    const ch=await ask(last.text);
+    if(ch==='cancel')return;
+    if(ch==='remove')removeLast();
+  }
+  last=null;win=-1;
+  it=items();
+  if(it.length<2){$('result').textContent='Zu wenige Einträge übrig';updateUI();draw();return}
+  start(it);
+}
+
+function start(it){
+  const n=it.length,a=TAU/n,from=rot,delta=(5+Math.random()*3)*TAU+Math.random()*TAU;
+  const dur=reduce?1200:5200,t0=performance.now();
+  spinning=true;list.disabled=true;$('result').textContent='';updateUI();
+  (function step(now){
+    const p=Math.min(1,(now-t0)/dur);
+    rot=from+delta*(1-Math.pow(1-p,4));draw();
+    if(p<1)return requestAnimationFrame(step);
+    rot%=TAU;
+    const ang=((-Math.PI/2-rot)%TAU+TAU)%TAU;
+    const idx=Math.min(n-1,Math.floor(ang/a));
+    win=idx;last={idx,text:it[idx].t};hist.push(it[idx].t);
+    spinning=false;list.disabled=false;
+    $('result').textContent=it[idx].t;draw();updateUI();
+  })(t0);
+}
+
+$('spin').onclick=spin;
+$('clr').onclick=()=>{hist=[];updateUI()};
+list.addEventListener('input',()=>{win=-1;draw();updateUI()});
+new ResizeObserver(resize).observe($('box'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+document.fonts&&document.fonts.ready.then(draw);
+updateUI();resize();
+</script>
+</body>
+</html>

@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitzplan Oberstufe</title>
+<style>
+:root{
+  --bg:#f3f4f6; --panel:#fff; --line:#d4d8df; --text:#1d2430; --muted:#667085;
+  --accent:#2f6fde; --accent-weak:#e7efff; --desk:#fffdf5; --desk-line:#b8a576;
+  --pult:#e2ebf9; --pult-line:#7a95c2; --danger:#b42318;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:34px}
+button:hover{border-color:#a9b1bd;background:#fafbfc}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#2560c4}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=date],input[type=number],input[type=password],textarea{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+textarea{width:100%;resize:vertical}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+header .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+header .grow{flex:1}
+.dot::after{content:" ●";color:#e08a00}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px 0}
+.tabs{display:flex;gap:4px}
+.tabs button{border-radius:6px 6px 0 0;border-bottom:none;background:#e9ecf0}
+.tabs button.on{background:var(--panel);font-weight:600}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meta label{color:var(--muted)}
+.meta input{width:130px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:0 12px 12px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.main{min-width:0}
+#stageWrap{background:var(--panel);border:1px solid var(--line);border-radius:0 8px 8px 8px;position:relative;overflow:hidden;margin:0 auto}
+#stage{position:absolute;left:0;top:0;width:1200px;height:800px;transform-origin:0 0}
+#stage.gridbg{background-image:radial-gradient(#d6dae1 1.2px,transparent 1.2px);background-size:20px 20px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;align-self:start}
+aside h3{margin:14px 0 6px;font-size:14px}
+aside h3:first-child{margin-top:0}
+.hint{color:var(--muted);font-size:12.5px;margin:6px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.col{display:flex;flex-direction:column;gap:6px}
+.plist{display:flex;flex-wrap:wrap;gap:5px;min-height:46px;padding:6px;border:1px dashed var(--line);border-radius:6px}
+.plist.drop{background:var(--accent-weak);border-color:var(--accent)}
+.chip{background:#fff7e0;border:1px solid #e3cf95;border-radius:14px;padding:3px 10px;touch-action:none;user-select:none;cursor:grab}
+.desk,.pult{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none}
+.desk{width:100px;height:62px;margin:-31px 0 0 -50px;background:var(--desk);border:2px solid var(--desk-line);border-radius:6px;cursor:grab}
+.inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center}
+.inner.flip{transform:rotate(180deg)}
+.lbl{font-weight:600;font-size:16px;line-height:1.1;padding:0 4px;word-break:break-word}
+.lbl.small{font-size:13px}
+.desk.empty .lbl{color:#b9b9b9;font-weight:400;font-size:13px}
+.num{position:absolute;left:4px;top:1px;font-size:10px;color:#9a8c66}
+.desk.sel,.pult.sel{outline:3px solid var(--accent);outline-offset:2px}
+.desk.drop{background:var(--accent-weak);border-color:var(--accent)}
+.desk.fehlt{background:#eceff2;border-style:dashed;border-color:#9aa3ad}
+.desk.fehlt .lbl{text-decoration:line-through;color:#8a929b}
+.badges{position:absolute;right:2px;top:2px;display:flex;gap:2px;font-size:11px}
+.b{padding:0 4px;border-radius:4px;font-weight:700;line-height:15px;color:#fff;background:#667085}
+.b.pp{background:#137333}.b.p{background:#3c9a5a}.b.o{background:#7b8794}.b.m{background:#d9822b}.b.mm{background:#c0392b}
+.b.bn{background:#2f6fde}.b.bf{background:#8a929b}.b.bt{background:#fff;color:#444;border:1px solid #bbb;line-height:13px}
+.pult{width:150px;height:70px;margin:-35px 0 0 -75px;background:var(--pult);border:2px solid var(--pult-line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:600;color:#3b5583}
+.mode-raum .pult{cursor:grab}
+.tafel{position:absolute;left:350px;top:768px;width:500px;height:24px;background:#2d4a3b;color:#fff;font-size:13px;text-align:center;border-radius:3px;line-height:24px;letter-spacing:.1em}
+.ghost{position:fixed;z-index:50;pointer-events:none;background:#fff7e0;border:1px solid #d4b75f;border-radius:14px;padding:4px 12px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2);transform:translate(-50%,-120%)}
+.modal-bg{position:fixed;inset:0;background:rgba(20,25,35,.38);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:10px;padding:18px;max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal.wide{max-width:620px}
+.modal h2{margin:0 0 10px;font-size:18px}
+.modal h4{margin:12px 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+.modal p{margin:6px 0}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.pick{display:grid;gap:6px}
+.pick.g5{grid-template-columns:repeat(5,1fr)}
+.pick.g3{grid-template-columns:repeat(3,1fr)}.pick.g4{grid-template-columns:repeat(4,1fr)}
+.pick button{min-height:44px;font-size:17px;font-weight:600}
+.pick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tog{min-height:44px;width:100%;font-weight:600}
+.tog.on{background:#5b6470;border-color:#5b6470;color:#fff}
+.pick:has(button:disabled){opacity:.5}
+.modal input[type=password]{width:100%;margin:4px 0}
+.err{color:var(--danger);font-size:13px;min-height:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2430;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:200}
+#toast.show{opacity:1}
+#printTitle{display:none}
+.lock-on{background:#eaf6ee;border-color:#8cc59f}
+.stats{font-size:13px;color:var(--muted)}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff}
+  header,.bar2,aside,#toast{display:none!important}
+  .layout{display:block;padding:0}
+  #printTitle{display:block;font-size:16px;font-weight:600;margin:0 0 6px}
+  #printTitle small{font-weight:400;color:#555;margin-left:10px;font-size:12px}
+  #stageWrap{border:1px solid #999;border-radius:0;margin:0}
+  #stage{background:none!important}
+  .badges,.num{display:none!important}
+  .desk{background:#fff!important;border:2px solid #555!important;border-style:solid!important;outline:none!important}
+  .desk.fehlt .lbl{text-decoration:none;color:#000}
+  .desk.empty .lbl{visibility:hidden}
+  .pult{outline:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tafel{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.ostag{font-size:12px;font-weight:600;color:#2f6fde;border:1px solid #2f6fde;border-radius:10px;padding:2px 8px;white-space:nowrap}
+@media print{.ostag{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <button data-act="neu" title="Neue Klasse anlegen">Neu</button>
+  <button data-act="basisOeffnen">Basis öffnen</button>
+  <button data-act="basisSpeichern" id="btnBasisSave">Basis speichern</button>
+  <span class="sep"></span>
+  <button data-act="neueStunde">Neue Stunde</button>
+  <button data-act="stundeOeffnen">Stunde öffnen</button>
+  <button data-act="stundeSpeichern" id="btnStundeSave">Stunde speichern</button>
+  <span class="sep"></span>
+  <button data-act="excel">Excel-Tabelle</button>
+  <button data-act="drucken">PDF / Drucken</button>
+  <span class="grow"></span>
+  <span class="ostag" title="Diese Version arbeitet mit Notenpunkten 0–15">Oberstufe · 0–15 Punkte</span>
+  <button data-act="passwort" id="btnPw">🔓 Passwort</button>
+  <button data-act="hilfe" title="Kurzanleitung">?</button>
+</header>
+<div class="bar2">
+  <div class="tabs">
+    <button data-mode="raum">1 · Raum</button>
+    <button data-mode="basis">2 · Basis-Sitzplan</button>
+    <button data-mode="stunde">3 · Stunde</button>
+  </div>
+  <div class="meta">
+    <label for="inKlasse">Klasse</label><input type="text" id="inKlasse" placeholder="z. B. Q1 M-LK">
+    <label for="inRaum">Raum</label><input type="text" id="inRaum" placeholder="z. B. 204">
+  </div>
+</div>
+<div class="layout">
+  <div class="main">
+    <div id="printTitle"></div>
+    <div id="stageWrap"><div id="stage"></div></div>
+  </div>
+  <aside id="side"></aside>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= Grundlagen ================= */
+const W = 1200, H = 800, MAXD = 34;
+const MIT = ['++', '+', 'o', '-', '--'];
+const NOTEN = ['15','14','13','12','11','10','9','8','7','6','5','4','3','2','1','0'];   // Notenpunkte
+const LS_KEY = 'sitzplan-oberstufe-autosave';
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const ENC = new TextEncoder(), DEC = new TextDecoder();
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const fmtDate = s => { if (!s) return ''; const p = s.split('-'); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : s; };
+const normDeg = r => ((r % 360) + 360) % 360;
+const safeName = s => (s || '').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'Klasse';
+const mitCls = m => ({'++':'pp','+':'p','o':'o','-':'m','--':'mm'}[m] || '');
+
+const S = { basis: null, stunde: null, mode: 'raum', sel: null, dirtyB: false, dirtyS: false, pw: null, grid: true, scale: 1, namesDraft: null };
+
+function genDesks(rows, cols) {
+  const a = [], x0 = 110, x1 = 1090, y0 = 40, y1 = 630;
+  for (let j = 0; j < rows; j++)            // j = 0: vorderste Reihe (an der Tafel, unten)
+    for (let i = 0; i < cols; i++)
+      a.push({ id: uid(), x: Math.round(x0 + (i + .5) * (x1 - x0) / cols), y: Math.round(y1 - (j + .5) * (y1 - y0) / rows), r: 0 });
+  return a;
+}
+function newBasis() {
+  return { type: 'sitzplan-basis', v: 1, klasse: '', raum: '', room: { desks: genDesks(5, 6), pult: { x: 200, y: 705, r: 0 } }, students: [], seating: {} };
+}
+const cur = () => (S.mode === 'stunde' && S.stunde) ? S.stunde : S.basis;
+
+function displayNames(students) {
+  const byVn = {}; students.forEach(s => (byVn[s.vn] = byVn[s.vn] || []).push(s));
+  const out = {};
+  students.forEach(s => {
+    const same = byVn[s.vn];
+    if (same.length < 2 || !s.nn) { out[s.id] = s.vn || s.nn; return; }
+    const main = s.nn.split(' ').pop();
+    let n = 1;
+    while (n < main.length && same.some(o => o !== s && o.nn.split(' ').pop().slice(0, n).toLowerCase() === main.slice(0, n).toLowerCase())) n++;
+    out[s.id] = s.vn + ' ' + main.slice(0, n) + '.';
+  });
+  return out;
+}
+
+/* ================= Namen ================= */
+const PART = new Set(['von','van','de','der','den','del','della','di','da','zu','zur','ter','ten','el','al','le','la','dos','das','du','vom','mc']);
+function parseName(line) {
+  line = line.trim(); if (!line) return null;
+  const parts = line.split(/\s*[,;\t]\s*/).filter(Boolean);
+  if (parts.length >= 2) return { nn: parts[0].replace(/\s+/g,' '), vn: parts.slice(1).join(' ').replace(/\s+/g,' ') };
+  const w = line.split(/\s+/);
+  if (w.length === 1) return { nn: '', vn: w[0] };
+  let i = 0; while (i < w.length - 2 && PART.has(w[i].toLowerCase())) i++;
+  return { nn: w.slice(0, i + 1).join(' '), vn: w.slice(i + 1).join(' ') };
+}
+const nameLine = s => !s.nn ? s.vn : (s.nn.includes(' ') ? `${s.nn}, ${s.vn}` : `${s.nn} ${s.vn}`);
+const nameKey = s => (s.nn + '|' + s.vn).toLowerCase();
+
+/* ================= Zustand ändern ================= */
+function changed(which) {
+  if (which === 'S') S.dirtyS = true; else S.dirtyB = true;
+  render(); autosave();
+}
+const changedCur = () => changed(S.mode === 'stunde' ? 'S' : 'B');
+
+/* ================= Darstellung ================= */
+function render() { renderHeader(); renderStage(); renderSide(); }
+
+function renderHeader() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  const k = $('#inKlasse'), r = $('#inRaum');
+  if (document.activeElement !== k) k.value = S.basis.klasse;
+  if (document.activeElement !== r) r.value = S.basis.raum;
+  $('#btnBasisSave').classList.toggle('dot', S.dirtyB);
+  $('#btnStundeSave').classList.toggle('dot', !!S.stunde && S.dirtyS);
+  $('#btnStundeSave').disabled = !S.stunde;
+  const pw = $('#btnPw'); pw.textContent = S.pw ? '🔒 Verschlüsselt' : '🔓 Passwort'; pw.classList.toggle('lock-on', !!S.pw);
+  document.title = 'Sitzplan Oberstufe' + (S.basis.klasse ? ' ' + S.basis.klasse : '');
+  document.body.className = 'mode-' + S.mode;
+}
+
+function renderStage() {
+  const doc = cur(), st = $('#stage');
+  const inStunde = S.mode === 'stunde' && !!S.stunde;
+  st.classList.toggle('gridbg', S.mode === 'raum' && S.grid);
+  const disp = displayNames(doc.students);
+  const byId = {}; doc.students.forEach(s => byId[s.id] = s);
+  let h = '';
+  doc.room.desks.forEach((d, i) => {
+    const sid = doc.seating[d.id], s = sid && byId[sid];
+    const e = (inStunde && s) ? doc.entries[sid] : null;
+    const flip = normDeg(d.r) > 90 && normDeg(d.r) < 270;
+    let badges = '';
+    if (e) {
+      if (e.f) badges += '<span class="b bf">fehlt</span>';
+      else {
+        if (e.m) badges += `<span class="b ${mitCls(e.m)}">${esc(e.m)}</span>`;
+        if (e.n) badges += `<span class="b bn">${esc(e.n)} P</span>`;
+      }
+      if (e.t) badges += '<span class="b bt" title="Notiz">✎</span>';
+    }
+    const label = s ? disp[sid] : (S.mode === 'raum' ? '' : 'frei');
+    const cls = 'desk' + (s ? '' : ' empty') + (S.mode === 'raum' && S.sel === d.id ? ' sel' : '') + (e && e.f ? ' fehlt' : '');
+    h += `<div class="${cls}" data-desk="${d.id}" style="left:${d.x}px;top:${d.y}px;transform:rotate(${d.r}deg)">` +
+      `<div class="inner${flip ? ' flip' : ''}">${S.mode === 'raum' ? `<span class="num">${i + 1}</span>` : ''}` +
+      `<span class="lbl${label.length > 11 ? ' small' : ''}">${esc(label)}</span><span class="badges">${badges}</span></div></div>`;
+  });
+  const p = doc.room.pult;
+  h += `<div class="pult${S.mode === 'raum' && S.sel === 'pult' ? ' sel' : ''}" data-pult="1" style="left:${p.x}px;top:${p.y}px;transform:rotate(${p.r}deg)"><span class="${normDeg(p.r) > 90 && normDeg(p.r) < 270 ? 'inner flip' : ''}">Pult</span></div>`;
+  h += '<div class="tafel">TAFEL</div>';
+  st.innerHTML = h;
+  fitStage();
+}
+
+function plistHtml(doc) {
+  const seated = new Set(Object.values(doc.seating));
+  const free = doc.students.filter(s => !seated.has(s.id));
+  const disp = displayNames(doc.students);
+  return `<h3>Ohne Platz (${free.length})</h3><div class="plist" data-droplist="1">` +
+    (free.length ? free.map(s => `<span class="chip" data-sid="${s.id}" title="${esc(s.vn + ' ' + s.nn)}">${esc(disp[s.id])}</span>`).join('')
+                 : '<span class="hint">Alle haben einen Platz. Hierher ziehen, um einen Platz zu räumen.</span>') + '</div>';
+}
+
+function renderSide() {
+  const side = $('#side');
+  if (S.mode === 'raum') {
+    const n = S.basis.room.desks.length;
+    let sel = '<p class="hint">Tisch oder Pult antippen, um ihn zu drehen oder zu löschen.</p>';
+    if (S.sel) {
+      const isP = S.sel === 'pult';
+      const idx = S.basis.room.desks.findIndex(d => d.id === S.sel);
+      sel = `<p><b>${isP ? 'Pult' : 'Tisch ' + (idx + 1)}</b> ausgewählt</p>
+      <div class="row"><button data-act="rot" data-v="-15">⟲ 15°</button><button data-act="rot" data-v="15">⟳ 15°</button><button data-act="rot" data-v="90">⟳ 90°</button><button data-act="rot0">0°</button></div>
+      ${isP ? '' : '<div class="row"><button data-act="dupDesk">Duplizieren</button><button class="danger" data-act="delDesk">Tisch löschen</button></div>'}`;
+    }
+    side.innerHTML = `<h3>Raum einrichten</h3>
+      <p>Tische: <b>${n}</b> / ${MAXD}</p>
+      <div class="row"><button data-act="addDesk" ${n >= MAXD ? 'disabled' : ''}>+ Tisch</button>
+      <label><input type="checkbox" id="chkGrid" ${S.grid ? 'checked' : ''}> Am Raster ausrichten</label></div>
+      <h3>Reihen erzeugen</h3>
+      <div class="row"><input type="number" id="genR" min="1" max="8" value="5" style="width:60px"> Reihen ×
+      <input type="number" id="genC" min="1" max="10" value="6" style="width:60px"> Tische</div>
+      <div class="row"><button data-act="gen">Erzeugen</button></div>
+      <p class="hint">Ersetzt alle Tische. Wer schon sitzt, bleibt auf dem Tisch mit derselben Nummer.</p>
+      <h3>Auswahl</h3>${sel}
+      <h3>Weiteres</h3>
+      <div class="row"><button data-act="raumImport">Raum aus anderer Basisdatei</button></div>
+      <p class="hint">Ansicht: Lehrersicht, die Tafel ist unten. Ziehen mit Maus oder Finger. Tastatur: Pfeile verschieben, R dreht, Entf löscht.</p>`;
+  } else if (S.mode === 'basis') {
+    const draft = S.namesDraft ?? S.basis.students.map(nameLine).join('\n');
+    side.innerHTML = `<h3>Namensliste</h3>
+      <textarea id="names" rows="9" placeholder="Müller Anna&#10;Schmidt Ben&#10;von der Heide, Lea">${esc(draft)}</textarea>
+      <div class="row"><button class="primary" data-act="applyNames">Liste übernehmen</button><span class="stats">${S.basis.students.length} Namen</span></div>
+      <p class="hint">Eine Zeile pro Person: <i>Nachname Vorname</i>. Mehrteilige Nachnamen mit Komma: <i>von der Heide, Anna Lena</i>.</p>
+      ${plistHtml(S.basis)}
+      <div class="row" style="margin-top:10px"><button data-act="random">🎲 Zufällige Sitzordnung</button><button data-act="clearSeats">Alle Plätze leeren</button></div>
+      <p class="hint">Namen auf Tische ziehen. Auf einen besetzten Tisch ziehen tauscht die beiden.</p>`;
+  } else if (!S.stunde) {
+    side.innerHTML = `<h3>Stunde</h3><p>Es ist keine Stunde geöffnet.</p>
+      <div class="col"><button class="primary" data-act="neueStunde">Neue Stunde aus Basis</button><button data-act="stundeOeffnen">Stunde öffnen …</button></div>
+      <p class="hint">Eine neue Stunde übernimmt Raum, Namen und Sitzordnung der Basis.</p>`;
+  } else {
+    const st = S.stunde, ents = Object.values(st.entries);
+    const nF = ents.filter(e => e.f).length, nE = ents.filter(e => !e.f && (e.m || e.n)).length;
+    side.innerHTML = `<h3>Stunde</h3>
+      <div class="row"><label for="inDatum">Datum</label><input type="date" id="inDatum" value="${esc(st.datum)}"></div>
+      <p class="stats">Klasse ${esc(st.klasse || '–')} · Raum ${esc(st.raum || '–')}<br>${nE} mit Eintrag · ${nF} fehlen</p>
+      <p class="hint">Auf einen Namen tippen: Mitarbeit, Notenpunkte, „fehlt“ und Notiz eintragen. Ziehen setzt um, das gilt nur für diese Stunde.</p>
+      ${plistHtml(st)}
+      <div class="row" style="margin-top:10px"><button data-act="random">🎲 Zufällig neu setzen</button></div>
+      <div class="row"><button data-act="stundeSchliessen">Stunde schließen</button></div>`;
+  }
+}
+
+function fitStage(forPrint) {
+  const wrap = $('#stageWrap'), main = document.querySelector('.main');
+  let s;
+  if (forPrint) s = Math.min(1040 / W, 650 / H);
+  else {
+    const availW = main.clientWidth;
+    const top = wrap.getBoundingClientRect().top + window.scrollY;
+    const availH = window.innerHeight - Math.min(top, 140) - 16;
+    s = Math.min(availW / W, Math.max(0.4, availH / H));
+  }
+  S.scale = s;
+  $('#stage').style.transform = `scale(${s})`;
+  wrap.style.width = Math.floor(W * s) + 'px';
+  wrap.style.height = Math.floor(H * s) + 'px';
+}
+
+/* ================= Zeiger: Ziehen, Tippen ================= */
+function stagePoint(e) {
+  const r = $('#stage').getBoundingClientRect();
+  return { x: (e.clientX - r.left) / S.scale, y: (e.clientY - r.top) / S.scale };
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+$('#stage').addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  const deskEl = e.target.closest('[data-desk]'), pultEl = e.target.closest('[data-pult]');
+  if (S.mode === 'raum') {
+    if (!deskEl && !pultEl) { if (S.sel) { S.sel = null; render(); } return; }
+    e.preventDefault();
+    const id = deskEl ? deskEl.dataset.desk : 'pult';
+    if (S.sel !== id) { S.sel = id; render(); }
+    moveObject(e, id);
+  } else if (deskEl) {
+    if (S.mode === 'stunde' && !S.stunde) return;
+    const doc = cur(), deskId = deskEl.dataset.desk, sid = doc.seating[deskId];
+    if (!sid) return;
+    e.preventDefault();
+    dragStudent(e, { from: 'desk', deskId, sid });
+  }
+});
+$('#side').addEventListener('pointerdown', e => {
+  const chip = e.target.closest('.chip[data-sid]');
+  if (!chip || e.button > 0) return;
+  e.preventDefault();
+  dragStudent(e, { from: 'list', sid: chip.dataset.sid });
+});
+
+function moveObject(e, id) {
+  const room = S.basis.room;
+  const obj = id === 'pult' ? room.pult : room.desks.find(d => d.id === id);
+  const el = id === 'pult' ? $('#stage [data-pult]') : $(`#stage [data-desk="${id}"]`);
+  const p0 = stagePoint(e), ox = obj.x, oy = obj.y;
+  let moved = false;
+  const mv = ev => {
+    const p = stagePoint(ev);
+    let nx = ox + p.x - p0.x, ny = oy + p.y - p0.y;
+    if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) < 3) return;
+    moved = true;
+    if (S.grid) { nx = Math.round(nx / 10) * 10; ny = Math.round(ny / 10) * 10; }
+    obj.x = clamp(nx, 30, W - 30); obj.y = clamp(ny, 30, H - 50);
+    el.style.left = obj.x + 'px'; el.style.top = obj.y + 'px';
+  };
+  const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (moved) changed('B'); };
+  window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+
+function dragStudent(e, src) {
+  const doc = cur();
+  const sx = e.clientX, sy = e.clientY;
+  let ghost = null, target = null;
+  const findTarget = ev => {
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    return el ? (el.closest('#stage [data-desk]') || el.closest('[data-droplist]')) : null;
+  };
+  const mv = ev => {
+    if (!ghost) {
+      if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 7) return;
+      ghost = document.createElement('div'); ghost.className = 'ghost';
+      ghost.textContent = displayNames(doc.students)[src.sid];
+      document.body.appendChild(ghost);
+    }
+    ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+    const t = findTarget(ev);
+    if (t !== target) { target && target.classList.remove('drop'); target = t; target && target.classList.add('drop'); }
+  };
+  const end = (ev, cancel) => {
+    window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', upH); window.removeEventListener('pointercancel', cancelH);
+    target && target.classList.remove('drop');
+    if (!ghost) { if (!cancel && S.mode === 'stunde' && S.stunde) openEntry(src.sid); return; }
+    ghost.remove();
+    if (cancel || !target) return;
+    if (target.dataset.desk) {
+      const t = target.dataset.desk;
+      if (src.from === 'desk' && t === src.deskId) return;
+      const occ = doc.seating[t];
+      doc.seating[t] = src.sid;
+      if (src.from === 'desk') { if (occ) doc.seating[src.deskId] = occ; else delete doc.seating[src.deskId]; }
+    } else if (src.from === 'desk') delete doc.seating[src.deskId];
+    else return;
+    changedCur();
+  };
+  const upH = ev => end(ev, false), cancelH = ev => end(ev, true);
+  window.addEventListener('pointermove', mv); window.addEventListener('pointerup', upH); window.addEventListener('pointercancel', cancelH);
+}
+
+/* ================= Dialoge ================= */
+function modal(html, opts = {}) {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal${opts.wide ? ' wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(bg);
+  const el = bg.firstChild; let closed = false;
+  const kd = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(null); } };
+  const close = v => { if (closed) return; closed = true; bg.remove(); document.removeEventListener('keydown', kd, true); opts.onClose && opts.onClose(v); };
+  document.addEventListener('keydown', kd, true);
+  if (!opts.noBackdropClose) bg.addEventListener('pointerdown', ev => { if (ev.target === bg) close(null); });
+  return { el, close };
+}
+function ask(title, html, buttons) {
+  return new Promise(res => {
+    const md = modal(`<h2>${esc(title)}</h2><div>${html}</div><div class="actions">${buttons.map((b, i) => `<button data-i="${i}" class="${b.cls || ''}">${esc(b.label)}</button>`).join('')}</div>`, { onClose: v => res(v) });
+    md.el.querySelectorAll('[data-i]').forEach(btn => btn.onclick = () => md.close(buttons[+btn.dataset.i].value));
+    const pr = md.el.querySelector('.primary'); pr && pr.focus();
+  });
+}
+const info = (title, html) => ask(title, html, [{ label: 'OK', value: true, cls: 'primary' }]);
+const confirmBox = (title, html, yes = 'Ja') => ask(title, html, [{ label: 'Abbrechen', value: false }, { label: yes, value: true, cls: 'primary' }]);
+function pwPrompt(title, html, error, cancelLabel = 'Abbrechen') {
+  return new Promise(res => {
+    const md = modal(`<h2>${esc(title)}</h2><p>${html}</p><input type="password" id="pwIn" autocomplete="off"><div class="err">${esc(error || '')}</div>
+      <div class="actions"><button data-x>${esc(cancelLabel)}</button><button class="primary" data-ok>Entsperren</button></div>`, { onClose: v => res(v), noBackdropClose: true });
+    const inp = md.el.querySelector('#pwIn'); inp.focus();
+    const ok = () => md.close(inp.value);
+    md.el.querySelector('[data-ok]').onclick = ok;
+    md.el.querySelector('[data-x]').onclick = () => md.close(null);
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') ok(); });
+  });
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ================= Eintrag in der Stunde ================= */
+function openEntry(sid) {
+  const st = S.stunde, s = st.students.find(x => x.id === sid);
+  if (!s) return;
+  // Arbeitskopie: jede Änderung wird sofort übernommen und im Plan angezeigt.
+  const EMPTY = { m: '', n: '', f: false, t: '' };
+  const e = Object.assign({}, EMPTY, st.entries[sid]);
+  let last = JSON.stringify(e);
+  const commit = () => {
+    const ta = md.el.querySelector('#eNote');
+    if (ta) e.t = ta.value.trim();
+    const now = JSON.stringify(e);
+    if (now === last) return;
+    last = now;
+    if (e.m || e.n || e.f || e.t) st.entries[sid] = Object.assign({}, e); else delete st.entries[sid];
+    changed('S');
+  };
+  const md = modal(`<h2>${esc(s.vn)} ${esc(s.nn)}</h2>
+    <button class="tog" data-f>fehlt</button>
+    <h4>Mitarbeit</h4><div class="pick g5">${MIT.map(m => `<button data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+    <h4>Notenpunkte</h4><div class="pick g4">${NOTEN.map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>
+    <h4>Notiz</h4><textarea id="eNote" rows="3" placeholder="nur für diese Stunde">${esc(e.t)}</textarea>
+    <div class="actions"><button class="danger" data-clear>Alles löschen</button><button class="primary" data-done>Fertig</button></div>`,
+    { onClose: () => commit() });
+  const refresh = () => {
+    md.el.querySelector('[data-f]').classList.toggle('on', e.f);
+    md.el.querySelectorAll('[data-m]').forEach(b => { b.classList.toggle('on', b.dataset.m === e.m); b.disabled = e.f; });
+    md.el.querySelectorAll('[data-n]').forEach(b => { b.classList.toggle('on', b.dataset.n === e.n); b.disabled = e.f; });
+  };
+  md.el.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-f')) { e.f = !e.f; if (e.f) { e.m = ''; e.n = ''; } }
+    else if (b.dataset.m) e.m = e.m === b.dataset.m ? '' : b.dataset.m;
+    else if (b.dataset.n) e.n = e.n === b.dataset.n ? '' : b.dataset.n;
+    else if (b.hasAttribute('data-clear')) { e.m = ''; e.n = ''; e.f = false; md.el.querySelector('#eNote').value = ''; }
+    else if (b.hasAttribute('data-done')) { md.close(); return; }
+    refresh(); commit();
+  });
+  md.el.querySelector('#eNote').addEventListener('input', commit);
+  refresh();
+}
+
+/* ================= Verschlüsselung (AES-GCM, PBKDF2) ================= */
+function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+const cryptoOk = () => !!(window.crypto && crypto.subtle);
+async function keyFrom(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', ENC.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptText(text, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 250000;
+  const key = await keyFrom(pw, salt, iter);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, ENC.encode(text)));
+  return JSON.stringify({ type: 'sitzplan-verschluesselt', v: 1, kdf: 'PBKDF2-SHA256', iter, salt: b64(salt), iv: b64(iv), data: b64(ct) });
+}
+async function decryptObj(o, pw) {
+  const key = await keyFrom(pw, unb64(o.salt), o.iter);
+  return DEC.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, key, unb64(o.data)));
+}
+const serialize = async obj => { const t = JSON.stringify(obj, null, 1); return S.pw ? encryptText(t, S.pw) : t; };
+
+/* Öffnet Text (ggf. verschlüsselt) und liefert das Objekt oder null bei Abbruch. */
+async function openPayload(text, label) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { throw new Error('Die Datei ist keine gültige Sitzplan-Datei.'); }
+  if (!o || o.type !== 'sitzplan-verschluesselt') return o;
+  if (!cryptoOk()) throw new Error('Dieser Browser kann die Datei nicht entschlüsseln.');
+  if (S.pw) { try { return JSON.parse(await decryptObj(o, S.pw)); } catch (e) { /* anderes Passwort */ } }
+  let err = '';
+  for (;;) {
+    const pw = await pwPrompt('Passwort', `<b>${esc(label)}</b> ist verschlüsselt. Bitte das Passwort eingeben.`, err);
+    if (pw === null) return null;
+    try { const r = JSON.parse(await decryptObj(o, pw)); S.pw = pw; renderHeader(); return r; }
+    catch (e) { err = 'Das Passwort passt nicht.'; }
+  }
+}
+
+async function passwordDialog() {
+  if (!cryptoOk()) { info('Nicht möglich', 'Dieser Browser stellt keine Verschlüsselung bereit.'); return; }
+  const md = modal(`<h2>Verschlüsselung</h2>
+    <p>${S.pw ? 'Die Verschlüsselung ist <b>eingeschaltet</b>. Alle Dateien und der automatische Zwischenspeicher werden mit dem Passwort verschlüsselt.' : 'Mit einem Passwort werden alle gespeicherten Dateien und der automatische Zwischenspeicher verschlüsselt (AES-256).'}</p>
+    <p class="hint"><b>Wichtig:</b> Ohne das Passwort lassen sich die Dateien nicht mehr öffnen. Es gibt keine Möglichkeit, es wiederherzustellen. Das Passwort wird nicht gespeichert, Sie geben es nach jedem Start einmal ein.</p>
+    <h4>${S.pw ? 'Neues Passwort' : 'Passwort'}</h4><input type="password" id="pw1" autocomplete="new-password">
+    <h4>Wiederholen</h4><input type="password" id="pw2" autocomplete="new-password">
+    <div class="err" id="pwErr"></div>
+    <div class="actions">${S.pw ? '<button class="danger" data-off>Verschlüsselung ausschalten</button>' : ''}<button data-x>Abbrechen</button><button class="primary" data-set>Passwort setzen</button></div>`, { noBackdropClose: true });
+  md.el.querySelector('#pw1').focus();
+  md.el.querySelector('[data-x]').onclick = () => md.close();
+  const off = md.el.querySelector('[data-off]');
+  if (off) off.onclick = async () => { md.close(); if (await confirmBox('Verschlüsselung ausschalten?', 'Ab jetzt werden Dateien und Zwischenspeicher <b>unverschlüsselt</b> gespeichert.', 'Ausschalten')) { S.pw = null; renderHeader(); autosave(); toast('Verschlüsselung ausgeschaltet'); } };
+  md.el.querySelector('[data-set]').onclick = () => {
+    const a = md.el.querySelector('#pw1').value, b = md.el.querySelector('#pw2').value, er = md.el.querySelector('#pwErr');
+    if (a.length < 4) { er.textContent = 'Bitte mindestens 4 Zeichen.'; return; }
+    if (a !== b) { er.textContent = 'Die beiden Eingaben sind verschieden.'; return; }
+    S.pw = a; md.close(); renderHeader(); autosave(); toast('Verschlüsselung eingeschaltet');
+  };
+}
+
+/* ================= Dateien ================= */
+async function saveFile(name, data, mime) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
+  if (window.showSaveFilePicker) {
+    try {
+      const ext = name.slice(name.lastIndexOf('.'));
+      const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: ext === '.xlsx' ? 'Excel-Datei' : 'Sitzplan-Datei', accept: { [mime]: [ext] } }] });
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+      toast('Gespeichert: ' + h.name); return true;
+    } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+  toast('Heruntergeladen: ' + name); return true;
+}
+function pickFiles(multiple) {
+  return new Promise(res => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.multiple = !!multiple;
+    inp.onchange = () => res([...inp.files]);
+    inp.addEventListener('cancel', () => res([]));
+    inp.click();
+  });
+}
+
+function normRoom(r) {
+  r = r || {};
+  const desks = (Array.isArray(r.desks) ? r.desks : []).slice(0, MAXD).filter(d => d && d.id).map(d => ({ id: String(d.id), x: +d.x || 100, y: +d.y || 100, r: +d.r || 0 }));
+  const p = r.pult || {};
+  return { desks, pult: { x: +p.x || 200, y: +p.y || 705, r: +p.r || 0 } };
+}
+function normDoc(o, type) {
+  const d = { type, v: 1, klasse: String(o.klasse || ''), raum: String(o.raum || ''), room: normRoom(o.room) };
+  d.students = (Array.isArray(o.students) ? o.students : []).filter(s => s && s.id).map(s => ({ id: String(s.id), nn: String(s.nn || ''), vn: String(s.vn || '') }));
+  const ids = new Set(d.students.map(s => s.id)), deskIds = new Set(d.room.desks.map(x => x.id)), used = new Set();
+  d.seating = {};
+  Object.entries(o.seating || {}).forEach(([k, v]) => { if (deskIds.has(k) && ids.has(v) && !used.has(v)) { d.seating[k] = v; used.add(v); } });
+  if (type === 'sitzplan-stunde-punkte') {
+    d.datum = String(o.datum || '');
+    d.id = String(o.id || ('k:' + d.klasse + '|' + d.datum));   // ältere Dateien haben noch keine Kennung
+    d.entries = {};
+    Object.entries(o.entries || {}).forEach(([k, e]) => {
+      if (!ids.has(k) || !e) return;
+      d.entries[k] = { m: MIT.includes(e.m) ? e.m : '', n: NOTEN.includes(e.n) ? e.n : '', f: !!e.f, t: String(e.t || '') };
+    });
+  }
+  return d;
+}
+
+async function readOne(kind) {
+  const [f] = await pickFiles(false); if (!f) return null;
+  const o = await openPayload(await f.text(), f.name);
+  if (!o) return null;
+  if (o.type !== kind) {
+    const was = o.type === 'sitzplan-stunde-punkte' ? 'eine Stundendatei' : o.type === 'sitzplan-stunde' ? 'eine Stundendatei der Version mit Noten (1–6), nicht mit Notenpunkten' : o.type === 'sitzplan-basis' ? 'eine Basisdatei' : 'keine Datei dieses Werkzeugs';
+    throw new Error(`„${f.name}“ ist ${was}.`);
+  }
+  return normDoc(o, kind);
+}
+
+/* ================= Aktionen ================= */
+const actions = {
+  async neu() {
+    if ((S.dirtyB || (S.stunde && S.dirtyS)) && !await confirmBox('Neue Klasse?', 'Nicht gespeicherte Änderungen gehen verloren.', 'Neu anlegen')) return;
+    S.basis = newBasis(); S.stunde = null; S.dirtyB = false; S.dirtyS = false; S.sel = null; S.namesDraft = null; S.mode = 'raum';
+    render(); autosave();
+  },
+  async basisOeffnen() {
+    if (S.dirtyB && !await confirmBox('Basis öffnen?', 'Die aktuelle Basis hat nicht gespeicherte Änderungen. Sie gehen verloren.', 'Öffnen')) return;
+    const d = await readOne('sitzplan-basis'); if (!d) return;
+    S.basis = d; S.dirtyB = false; S.sel = null; S.namesDraft = null;
+    if (S.mode === 'stunde' && !S.stunde) S.mode = 'basis';
+    if (S.mode === 'raum') S.mode = 'basis';
+    render(); autosave(); toast('Basis geladen');
+  },
+  async basisSpeichern() {
+    const ok = await saveFile(safeName(S.basis.klasse) + '_Basis.json', await serialize(S.basis), 'application/json');
+    if (ok) { S.dirtyB = false; renderHeader(); autosave(); }
+  },
+  async neueStunde() {
+    if (!S.basis.students.length) { info('Noch keine Namen', 'Bitte zuerst im Reiter „2 · Basis-Sitzplan“ die Namensliste übernehmen.'); return; }
+    if (S.stunde && S.dirtyS && !await confirmBox('Neue Stunde?', 'Die geöffnete Stunde ist nicht gespeichert. Ihre Einträge gehen verloren.', 'Neue Stunde')) return;
+    const b = S.basis;
+    S.stunde = { type: 'sitzplan-stunde-punkte', v: 1, id: uid(), datum: today(), klasse: b.klasse, raum: b.raum, room: clone(b.room), students: clone(b.students), seating: clone(b.seating), entries: {} };
+    S.dirtyS = true; S.mode = 'stunde'; render(); autosave();
+  },
+  async stundeOeffnen() {
+    if (S.stunde && S.dirtyS && !await confirmBox('Stunde öffnen?', 'Die geöffnete Stunde ist nicht gespeichert. Ihre Einträge gehen verloren.', 'Öffnen')) return;
+    const d = await readOne('sitzplan-stunde-punkte'); if (!d) return;
+    S.stunde = d; S.dirtyS = false; S.mode = 'stunde'; render(); autosave(); toast('Stunde geladen');
+  },
+  async stundeSpeichern() {
+    if (!S.stunde) return;
+    const st = S.stunde;
+    const ok = await saveFile(`${safeName(st.klasse)}_Stunde_${st.datum || today()}.json`, await serialize(st), 'application/json');
+    if (ok) { S.dirtyS = false; renderHeader(); autosave(); }
+  },
+  async stundeSchliessen() {
+    if (S.dirtyS && !await confirmBox('Stunde schließen?', 'Die Stunde ist nicht gespeichert. Ihre Einträge gehen verloren.', 'Schließen')) return;
+    S.stunde = null; S.dirtyS = false; render(); autosave();
+  },
+  excel: () => exportExcel(),
+  drucken: () => window.print(),
+  passwort: () => passwordDialog(),
+  hilfe: () => info('Kurzanleitung', `
+    <p><b>1 · Raum:</b> Tische anlegen (bis ${MAXD}), ziehen, drehen. Das Pult lässt sich auch verschieben. Die Tafel ist unten (Lehrersicht).</p>
+    <p><b>2 · Basis-Sitzplan:</b> Namensliste eingeben, Namen auf die Tische ziehen oder zufällig verteilen. Dann <i>Basis speichern</i>.</p>
+    <p><b>3 · Stunde:</b> <i>Neue Stunde</i> übernimmt die Basis. Auf einen Namen tippen und Mitarbeit, Notenpunkte, „fehlt“ oder eine Notiz eintragen. Dann <i>Stunde speichern</i>, eine Datei pro Stunde.</p>
+    <p><b>Excel-Tabelle:</b> alle Stundendateien einer Klasse auf einmal auswählen. Es entsteht eine .xlsx mit allen Stunden und einem Blatt für die Notizen.</p>
+    <p><b>PDF:</b> <i>PDF / Drucken</i> und im Druckdialog „Als PDF speichern“ wählen. Gedruckt wird der gerade sichtbare Plan, nur mit Namen.</p>
+    <p class="hint">Der letzte Arbeitsstand wird zusätzlich im Browser zwischengespeichert. Das ersetzt aber nicht das Speichern der Dateien.</p>`),
+  addDesk() {
+    const desks = S.basis.room.desks; if (desks.length >= MAXD) return;
+    let pos = { x: 600, y: 360 };
+    outer: for (let y = 80; y < 640; y += 80) for (let x = 110; x < 1100; x += 120)
+      if (!desks.some(d => Math.abs(d.x - x) < 105 && Math.abs(d.y - y) < 68)) { pos = { x, y }; break outer; }
+    const d = { id: uid(), x: pos.x, y: pos.y, r: 0 }; desks.push(d); S.sel = d.id; changed('B');
+  },
+  dupDesk() {
+    const desks = S.basis.room.desks, o = desks.find(d => d.id === S.sel); if (!o || desks.length >= MAXD) return;
+    const d = { id: uid(), x: clamp(o.x + 110, 30, W - 30), y: o.y, r: o.r }; desks.push(d); S.sel = d.id; changed('B');
+  },
+  delDesk() {
+    const b = S.basis, i = b.room.desks.findIndex(d => d.id === S.sel); if (i < 0) return;
+    b.room.desks.splice(i, 1); delete b.seating[S.sel]; S.sel = null; changed('B');
+  },
+  rot(btn) { const o = selObj(); if (!o) return; o.r = normDeg(o.r + (+btn.dataset.v)); changed('B'); },
+  rot0() { const o = selObj(); if (!o) return; o.r = 0; changed('B'); },
+  async gen() {
+    const r = clamp(parseInt($('#genR').value) || 1, 1, 8), c = clamp(parseInt($('#genC').value) || 1, 1, 10);
+    if (r * c > MAXD) { info('Zu viele Tische', `${r} × ${c} = ${r * c} Tische. Erlaubt sind höchstens ${MAXD}.`); return; }
+    const b = S.basis;
+    if (b.room.desks.length && !await confirmBox('Tische ersetzen?', 'Alle bisherigen Tische werden durch die neue Anordnung ersetzt.', 'Ersetzen')) return;
+    const old = b.room.desks.map(d => b.seating[d.id]);
+    b.room.desks = genDesks(r, c); b.seating = {};
+    b.room.desks.forEach((d, i) => { if (old[i]) b.seating[d.id] = old[i]; });
+    S.sel = null; changed('B');
+    const lost = old.slice(b.room.desks.length).filter(Boolean).length;
+    if (lost) toast(`${lost} Person(en) stehen jetzt in „Ohne Platz“`);
+  },
+  async raumImport() {
+    const d = await readOne('sitzplan-basis'); if (!d) return;
+    if (!await confirmBox('Raum übernehmen?', `Tische und Pult aus „${esc(d.raum || d.klasse || 'Datei')}“ ersetzen den aktuellen Raum. Die Sitzordnung wird dabei geleert, die Namen bleiben.`, 'Übernehmen')) return;
+    S.basis.room = clone(d.room); S.basis.seating = {}; if (!S.basis.raum) S.basis.raum = d.raum;
+    S.sel = null; changed('B');
+  },
+  async applyNames() {
+    const b = S.basis, lines = $('#names').value.split(/\r?\n/);
+    const old = new Map(b.students.map(s => [nameKey(s), s]));
+    const seen = new Set(), list = [];
+    lines.forEach(l => { const p = parseName(l); if (!p) return; const k = nameKey(p); if (seen.has(k)) return; seen.add(k); list.push(old.get(k) || { id: uid(), nn: p.nn, vn: p.vn }); });
+    const ids = new Set(list.map(s => s.id));
+    const removed = b.students.filter(s => !ids.has(s.id));
+    if (removed.length && !await confirmBox('Namen entfernen?', `Diese Namen sind nicht mehr in der Liste und werden entfernt:<br><b>${removed.map(s => esc(s.vn + ' ' + s.nn)).join(', ')}</b>`, 'Übernehmen')) return;
+    b.students = list;
+    Object.keys(b.seating).forEach(k => { if (!ids.has(b.seating[k])) delete b.seating[k]; });
+    S.namesDraft = null; changed('B');
+    toast(`${list.length} Namen übernommen`);
+  },
+  async random() {
+    const doc = cur();
+    if (Object.keys(doc.seating).length && !await confirmBox('Zufällig verteilen?', 'Die bisherige Sitzordnung wird ersetzt.', 'Verteilen')) return;
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const studs = shuffle(doc.students.map(s => s.id)), desks = shuffle(doc.room.desks.map(d => d.id));
+    doc.seating = {};
+    for (let i = 0; i < Math.min(studs.length, desks.length); i++) doc.seating[desks[i]] = studs[i];
+    changedCur();
+    if (studs.length > desks.length) info('Zu wenige Tische', `${studs.length - desks.length} Person(en) haben keinen Platz bekommen.`);
+  },
+  async clearSeats() {
+    if (!await confirmBox('Alle Plätze leeren?', 'Alle Namen kommen zurück in „Ohne Platz“.', 'Leeren')) return;
+    S.basis.seating = {}; changed('B');
+  },
+};
+function selObj() { const r = S.basis.room; return S.sel === 'pult' ? r.pult : r.desks.find(d => d.id === S.sel); }
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if (b && actions[b.dataset.act]) {
+    try { await actions[b.dataset.act](b); }
+    catch (err) { console.error(err); info('Fehler', esc(err.message || String(err))); }
+    return;
+  }
+  const t = e.target.closest('.tabs [data-mode]');
+  if (t) { S.mode = t.dataset.mode; S.sel = null; render(); autosave(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'chkGrid') { S.grid = e.target.checked; renderStage(); }
+  if (e.target.id === 'inDatum' && S.stunde) { S.stunde.datum = e.target.value; changed('S'); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'inKlasse') { S.basis.klasse = e.target.value; S.dirtyB = true; renderHeader(); autosave(); }
+  if (e.target.id === 'inRaum') { S.basis.raum = e.target.value; S.dirtyB = true; renderHeader(); autosave(); }
+  if (e.target.id === 'names') S.namesDraft = e.target.value;
+});
+document.addEventListener('keydown', e => {
+  if (S.mode !== 'raum' || !S.sel || document.querySelector('.modal-bg')) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  const o = selObj(); if (!o) return;
+  const step = e.shiftKey ? 10 : 2;
+  const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (mv) { o.x = clamp(o.x + mv[0], 30, W - 30); o.y = clamp(o.y + mv[1], 30, H - 50); e.preventDefault(); changed('B'); }
+  else if (e.key === 'r' || e.key === 'R') { o.r = normDeg(o.r + (e.shiftKey ? -15 : 15)); changed('B'); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel !== 'pult') { e.preventDefault(); actions.delDesk(); }
+  else if (e.key === 'Escape') { S.sel = null; render(); }
+});
+
+/* ================= Drucken ================= */
+window.addEventListener('beforeprint', () => {
+  const doc = cur();
+  const what = S.mode === 'stunde' && S.stunde ? 'Stunde vom ' + fmtDate(S.stunde.datum) : 'Sitzplan';
+  $('#printTitle').innerHTML = `${esc(['Klasse ' + (doc.klasse || '–'), 'Raum ' + (doc.raum || '–'), what].join(' · '))}<small>Lehrersicht, Tafel unten</small>`;
+  if (S.sel) { S.sel = null; renderStage(); }
+  fitStage(true);
+});
+window.addEventListener('afterprint', () => fitStage());
+window.addEventListener('resize', () => fitStage());
+window.addEventListener('beforeunload', e => { if (S.dirtyB || (S.stunde && S.dirtyS)) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ================= Zwischenspeicher im Browser ================= */
+let asT = null;
+function autosave() {
+  clearTimeout(asT);
+  asT = setTimeout(async () => {
+    try {
+      const payload = JSON.stringify({ type: 'sitzplan-autosave', basis: S.basis, stunde: S.stunde, mode: S.mode, dirtyB: S.dirtyB, dirtyS: S.dirtyS });
+      localStorage.setItem(LS_KEY, S.pw ? await encryptText(payload, S.pw) : payload);
+    } catch (e) { /* Speicher nicht verfügbar: egal */ }
+  }, 600);
+}
+async function restore() {
+  let raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) { return false; }
+  if (!raw) return false;
+  let o;
+  try { o = JSON.parse(raw); } catch (e) { return false; }
+  if (o.type === 'sitzplan-verschluesselt') {
+    if (!cryptoOk()) return;
+    let err = '';
+    for (;;) {
+      const pw = await pwPrompt('Arbeitsstand entsperren', 'Ihr letzter Arbeitsstand ist verschlüsselt im Browser gespeichert. Bitte das Passwort eingeben.', err, 'Leer beginnen');
+      if (pw === null) {
+        if (await confirmBox('Arbeitsstand verwerfen?', 'Der verschlüsselte Zwischenspeicher wird gelöscht. Gespeicherte Dateien sind davon nicht betroffen.', 'Verwerfen')) { try { localStorage.removeItem(LS_KEY); } catch (e) {} return; }
+        continue;
+      }
+      try { o = JSON.parse(await decryptObj(o, pw)); S.pw = pw; break; } catch (e) { err = 'Das Passwort passt nicht.'; }
+    }
+  }
+  if (o.type !== 'sitzplan-autosave' || !o.basis) return false;
+  S.basis = normDoc(o.basis, 'sitzplan-basis');
+  S.stunde = o.stunde ? normDoc(o.stunde, 'sitzplan-stunde-punkte') : null;
+  S.mode = ['raum', 'basis', 'stunde'].includes(o.mode) ? o.mode : 'raum';
+  S.dirtyB = !!o.dirtyB; S.dirtyS = !!o.dirtyS;
+  return true;
+}
+
+/* Beim allerersten Start: Beispielklasse mit 25 erfundenen Namen */
+const BEISPIEL = ['Albers Mia','Brandt Jonas','Celik Elif','Dorn Paul','Ehlers Sophie','Fuchs Leon','Gärtner Emma','Hoffmann Noah',
+  'Ilić Lara','Jansen Felix','Krüger Hanna','Lindner Ben','Morina Arta','Nowak Luca','Ostermann Lina','Petersen Finn',
+  'Quast Marie','Richter Elias','Sahin Defne','Thomsen Jakob','Ulrich Clara','Vogt Anton','Wagner Ida','Yilmaz Emir','Zimmermann Nele'];
+function loadBeispiel() {
+  const b = newBasis();
+  b.klasse = 'Beispielkurs Q1'; b.raum = 'Beispielraum';
+  b.students = BEISPIEL.map(l => Object.assign({ id: uid() }, parseName(l)));
+  b.students.forEach((s, i) => { b.seating[b.room.desks[i].id] = s.id; });
+  S.basis = b; S.stunde = null; S.mode = 'basis'; S.dirtyB = false; S.dirtyS = false;
+}
+
+/* ================= Excel (.xlsx, selbst geschrieben) ================= */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(files) {
+  const parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = ENC.encode(f.name), d = typeof f.data === 'string' ? ENC.encode(f.data) : f.data, crc = crc32(d);
+    const lh = new Uint8Array(30 + name.length), v = new DataView(lh.buffer);
+    v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
+    v.setUint16(10, 0, true); v.setUint16(12, 0x21, true); v.setUint32(14, crc, true); v.setUint32(18, d.length, true);
+    v.setUint32(22, d.length, true); v.setUint16(26, name.length, true); v.setUint16(28, 0, true); lh.set(name, 30);
+    parts.push(lh, d);
+    const ch = new Uint8Array(46 + name.length), c = new DataView(ch.buffer);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true);
+    c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, off, true); ch.set(name, 46);
+    central.push(ch); off += lh.length + d.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array(22), e = new DataView(end.buffer);
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  const all = [...parts, ...central, end], out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
+  let p = 0; all.forEach(a => { out.set(a, p); p += a.length; });
+  return out;
+}
+const xesc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+/* rows: Array von Arrays aus {v, s}; s = Stilnummer */
+function sheetXml(rows, { merges = [], widths = [], freeze = null } = {}) {
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+  x += '<sheetViews><sheetView workbookViewId="0">';
+  if (freeze) x += `<pane xSplit="${freeze.c}" ySplit="${freeze.r}" topLeftCell="${colName(freeze.c)}${freeze.r + 1}" activePane="bottomRight" state="frozen"/>`;
+  x += '</sheetView></sheetViews>';
+  if (widths.length) x += '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+  x += '<sheetData>';
+  rows.forEach((row, ri) => {
+    x += `<row r="${ri + 1}">`;
+    row.forEach((cell, ci) => {
+      if (!cell) return;
+      const ref = colName(ci) + (ri + 1), s = cell.s ? ` s="${cell.s}"` : '';
+      x += (cell.v === '' || cell.v == null) ? `<c r="${ref}"${s}/>` : typeof cell.v === 'number' ? `<c r="${ref}"${s}><v>${cell.v}</v></c>` : `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xesc(cell.v)}</t></is></c>`;
+    });
+    x += '</row>';
+  });
+  x += '</sheetData>';
+  if (merges.length) x += `<mergeCells count="${merges.length}">` + merges.map(m => `<mergeCell ref="${m}"/>`).join('') + '</mergeCells>';
+  return x + '</worksheet>';
+}
+const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+  '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+  '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFE4EAF2"/><bgColor indexed="64"/></patternFill></fill>' +
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFEDEDED"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+  '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+  '<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border></borders>' +
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+  '<cellXfs count="6">' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+  '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+  '</cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+function buildXlsx(lessons) {
+  const people = new Map();
+  lessons.forEach(L => L.students.forEach(s => { const k = nameKey(s); if (!people.has(k)) people.set(k, { nn: s.nn, vn: s.vn }); }));
+  const plist = [...people.entries()].sort((a, b) => a[1].nn.localeCompare(b[1].nn, 'de') || a[1].vn.localeCompare(b[1].vn, 'de'));
+  const cnt = {};
+  const labels = lessons.map(L => { const d = fmtDate(L.datum) || 'ohne Datum'; cnt[d] = (cnt[d] || 0) + 1; return cnt[d] > 1 ? `${d} (${cnt[d]})` : d; });
+  const lookup = lessons.map(L => { const m = new Map(); L.students.forEach(s => m.set(nameKey(s), L.entries[s.id] || null)); return m; });
+
+  const H = 1, C = 2, T = 3, ABS = 4;
+  const r1 = [{ v: 'Nachname', s: H }, { v: 'Vorname', s: H }], r2 = [{ v: '', s: H }, { v: '', s: H }];
+  const merges = ['A1:A2', 'B1:B2'];
+  labels.forEach((lb, i) => {
+    r1.push({ v: lb, s: H }, { v: '', s: H }); r2.push({ v: 'Mitarbeit', s: H }, { v: 'Punkte', s: H });
+    merges.push(`${colName(2 + 2 * i)}1:${colName(3 + 2 * i)}1`);
+  });
+  const rows = [r1, r2];
+  plist.forEach(([k, p]) => {
+    const row = [{ v: p.nn, s: T }, { v: p.vn, s: T }];
+    lookup.forEach(m => {
+      if (!m.has(k)) { row.push({ v: '', s: ABS }, { v: '', s: ABS }); return; }   // war in dieser Stunde nicht in der Klasse
+      const e = m.get(k);
+      if (e && e.f) row.push({ v: 'fehlt', s: C }, { v: '', s: C });
+      else row.push({ v: e ? e.m : '', s: C }, { v: (e && e.n !== '') ? Number(e.n) : '', s: C });
+    });
+    rows.push(row);
+  });
+  const widths = [18, 14, ...labels.flatMap(() => [10, 7])];
+  const sheet1 = sheetXml(rows, { merges, widths, freeze: { r: 2, c: 2 } });
+
+  const nrows = [[{ v: 'Datum', s: H }, { v: 'Nachname', s: H }, { v: 'Vorname', s: H }, { v: 'Notiz', s: H }]];
+  lessons.forEach((L, i) => {
+    const sorted = L.students.slice().sort((a, b) => a.nn.localeCompare(b.nn, 'de') || a.vn.localeCompare(b.vn, 'de'));
+    sorted.forEach(s => { const e = L.entries[s.id]; if (e && e.t) nrows.push([{ v: labels[i], s: C }, { v: s.nn, s: T }, { v: s.vn, s: T }, { v: e.t, s: 5 }]); });
+  });
+  const sheet2 = sheetXml(nrows, { widths: [14, 18, 14, 70], freeze: { r: 1, c: 0 } });
+
+  return zip([
+    { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+    { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Mitarbeit und Punkte" sheetId="1" r:id="rId1"/><sheet name="Notizen" sheetId="2" r:id="rId2"/></sheets></workbook>' },
+    { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+    { name: 'xl/styles.xml', data: STYLES },
+    { name: 'xl/worksheets/sheet1.xml', data: sheet1 },
+    { name: 'xl/worksheets/sheet2.xml', data: sheet2 },
+  ]);
+}
+
+function excelStartDialog() {
+  return new Promise(res => {
+    const st = S.stunde;
+    const md = modal(`<h2>Excel-Tabelle erstellen</h2>
+      <p>Wählen Sie im nächsten Dialog <b>alle Stundendateien</b> der Klasse aus, z. B. mit <b>Strg + A</b> oder mit gedrückter <b>Strg</b>-Taste.</p>
+      ${st ? `<p><label><input type="checkbox" id="xInclOpen" checked> Die geöffnete Stunde vom <b>${esc(fmtDate(st.datum))}</b> direkt aus dem Programm nehmen</label></p>
+      <p class="hint">Damit kommen auch noch nicht gespeicherte Änderungen in die Tabelle. Wählen Sie die Datei dieser Stunde zusätzlich aus, zählt trotzdem nur der Stand im Programm.</p>` : ''}
+      <p class="hint">Es entsteht eine .xlsx-Datei: ein Blatt mit Mitarbeit und Notenpunkten aller Stunden und ein Blatt mit den Notizen. Graue Felder: Die Person gehörte in dieser Stunde nicht zur Klasse.</p>
+      <div class="actions"><button data-x>Abbrechen</button><button class="primary" data-go>Dateien auswählen</button></div>`, { onClose: v => res(v) });
+    md.el.querySelector('[data-x]').onclick = () => md.close(null);
+    md.el.querySelector('[data-go]').onclick = () => { const c = md.el.querySelector('#xInclOpen'); md.close({ includeOpen: !!(c && c.checked) }); };
+  });
+}
+const readErrText = e => (e && e.name === 'NotFoundError')
+  ? 'Die Datei hat sich nach der Auswahl verändert und konnte nicht gelesen werden. Das passiert oft bei einer gerade erst gespeicherten Datei, z. B. wenn OneDrive sie synchronisiert.'
+  : 'Die Datei konnte nicht gelesen werden (' + (e && e.message || e) + ').';
+
+async function exportExcel() {
+  const opt = await excelStartDialog();
+  if (!opt) return;
+  let lessons, problems, unreadable;
+  for (;;) {
+    const files = await pickFiles(true);
+    if (!files.length) return;
+    // Sofort alle Dateien einlesen, bevor irgendein Dialog dazwischenkommt.
+    const texts = await Promise.allSettled(files.map(f => f.text()));
+    lessons = []; problems = []; unreadable = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i], t = texts[i];
+      if (t.status === 'rejected') { unreadable.push(f.name + ': ' + readErrText(t.reason)); continue; }
+      try {
+        const o = await openPayload(t.value, f.name);
+        if (!o) { problems.push(f.name + ': übersprungen (kein Passwort)'); continue; }
+        if (o.type !== 'sitzplan-stunde-punkte') { problems.push(f.name + (o.type === 'sitzplan-stunde' ? ': Stunde aus der Version mit Noten (1–6)' : ': keine Stundendatei')); continue; }
+        lessons.push(normDoc(o, 'sitzplan-stunde-punkte'));
+      } catch (e) { problems.push(f.name + ': ' + e.message); }
+    }
+    if (opt.includeOpen && S.stunde) {
+      const open = normDoc(clone(S.stunde), 'sitzplan-stunde-punkte');
+      lessons = lessons.filter(L => L.id !== open.id);
+      lessons.push(open);
+    }
+    if (!unreadable.length) break;
+    const what = await ask('Datei nicht lesbar', `<p>${unreadable.map(esc).join('<br><br>')}</p><p>Wählen Sie die Dateien am besten noch einmal aus. Meist klappt es beim zweiten Mal.</p>`,
+      [{ label: 'Abbrechen', value: 'x' }, { label: `Ohne diese Datei erstellen`, value: 'skip' }, { label: 'Noch einmal auswählen', value: 'again', cls: 'primary' }]);
+    if (what === 'again') continue;
+    if (what === 'skip') { problems.push(...unreadable); break; }
+    return;
+  }
+  if (!lessons.length) { info('Keine Stunden', 'Es wurde keine lesbare Stundendatei ausgewählt.' + (problems.length ? '<br><br>' + problems.map(esc).join('<br>') : '')); return; }
+  lessons.sort((a, b) => (a.datum || '').localeCompare(b.datum || ''));
+  const kl = {}; lessons.forEach(L => kl[L.klasse] = (kl[L.klasse] || 0) + 1);
+  const klassen = Object.keys(kl), main = klassen.sort((a, b) => kl[b] - kl[a])[0];
+  const bytes = buildXlsx(lessons);
+  await saveFile(`${safeName(main)}_Mitarbeit_Punkte.xlsx`, bytes, XLSX_MIME);
+  const notes = [];
+  if (klassen.length > 1) notes.push('Achtung: Die Dateien stammen aus verschiedenen Klassen (' + klassen.map(k => esc(k || 'ohne Name')).join(', ') + ').');
+  if (problems.length) notes.push('Nicht berücksichtigt:<br>' + problems.map(esc).join('<br>'));
+  if (notes.length) info('Hinweis', `${lessons.length} Stunde(n) übernommen.<br><br>` + notes.join('<br><br>'));
+}
+
+/* ================= Start ================= */
+(async function start() {
+  S.basis = newBasis();
+  render();
+  if (!await restore()) { loadBeispiel(); autosave(); }
+  render();
+  new ResizeObserver(() => fitStage()).observe(document.querySelector('.main'));
+})();
+</script>
+</body>
+</html>

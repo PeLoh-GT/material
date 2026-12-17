@@ -1,0 +1,409 @@
+<!doctype html><html><head><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script type='text/javascript' nonce='p7dzfOqDjOKFh+BgbYKf+g==' src='https://e6a62892-f88c-4d69-8074-11e681784fad.frame.claudeusercontent.com/hT1J4YOmlJZlyxCwHRaXICtcBuk_T1D6jXn2AMYXJONvZae7PYWLy_llCLfEokfY3XBgAUcOrtMuCpbK1SLSVP5i4SjZFTRAqZq4MfW1oZIjJd64xSsRzj9S5soeZKzLS2C6pyWDDniUT1k11rwWf8q33BMPeyca738ghf8mKwkLWI_NO-3wGFm_gSnP4MIpMcw82zlZqllv-elCvsvWATRN17WEWEF0g0dZ6dHW7BuSic4SWgBY92t4OcIMeaEnymL1sEcpbgwA36CfAMI1um2WLk6suvr0WtPdQJrJtT5psqw_g0IQE_iYytkENEUhg-CjTvvfXJqLnsTiuhQc_Byaf4bSztYCBPL27XPY-WD9JwjSMgraqv22cOieN2tX9NOBy3hhLf5PQ5fnQcWZqwv7dIOmfZZM21sGEp9UjncFTzS47FiTwcZCChiIWvW8IeSM9F6kYnmlPxJG9ylKaGYy--ufyYvhGL1cHhLJZnwviGTb8dbSaZKNi4WGrnygZQYqS5oqPVmgBZXa9JvVzYp_lOrwdVGO9cdhNVa3uhao-E-OZ3_RZClj1jq10yRY7Dx0KHWj_UXDqgsN6m36piUrImvki5qjpRaDLOmrk-f49l0_FlN9-Wu8ibEPbypSf-ZAzLkLkpJGckyzAZGHdEKlyAau5spjWb7Km7Os-35AZ6DtunQwsf8amT6HvAbD22ZvdJYphua9AxIZdGbEUg'></script></head><body>
+<title>Unterrichtstimer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap">
+<style>
+/* Layout: eine Bühne in der Mitte (Ring mit großer Zeitanzeige), darunter Steuerung, darunter Einstellungen je Modus */
+:root{
+  --bg:#edf3f4; --surface:#ffffff; --fg:#10292e; --muted:#5a7479; --line:#d2dfe1;
+  --accent:#0f6b74; --accent-soft:#d6ebed; --rest:#2e8a57; --rest-soft:#d9efe2; --alarm:#d9661f; --alarm-soft:#fbe3d2;
+  --font-ui:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num:"Red Hat Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --phase:var(--accent); --phase-soft:var(--accent-soft);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0b1a1d; --surface:#12262a; --fg:#e2eeef; --muted:#8ea8ad; --line:#23393e;
+  --accent:#45b4be; --accent-soft:#163a3f; --rest:#5cc58b; --rest-soft:#173a29; --alarm:#ff9550; --alarm-soft:#46271a;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b1a1d; --surface:#12262a; --fg:#e2eeef; --muted:#8ea8ad; --line:#23393e;
+  --accent:#45b4be; --accent-soft:#163a3f; --rest:#5cc58b; --rest-soft:#173a29; --alarm:#ff9550; --alarm-soft:#46271a;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-ui); font-size:16px; line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:20px 32px; transition:background-color .4s;
+}
+body.rest{--phase:var(--rest); --phase-soft:var(--rest-soft)}
+body.alarm{--phase:var(--alarm); --phase-soft:var(--alarm-soft); animation:flash 1s steps(2, jump-none) infinite}
+@keyframes flash{0%{background:var(--bg)}100%{background:var(--alarm-soft)}}
+@media (prefers-reduced-motion: reduce){ body.alarm{animation:none; background:var(--alarm-soft)} *{transition:none!important} }
+
+.app{max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:24px}
+header{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px}
+h1{margin:0; font-size:1.15rem; font-weight:700; letter-spacing:.01em}
+.tools{display:flex; gap:8px}
+
+.seg{display:inline-flex; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:4px; gap:4px}
+.seg button{border:0; background:transparent; color:var(--muted); font:600 .95rem var(--font-ui); padding:8px 16px; border-radius:999px; cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--accent); color:var(--surface)}
+.seg button:disabled{cursor:not-allowed; opacity:.55}
+
+.icon-btn{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--surface); color:var(--fg);
+  font:600 .9rem var(--font-ui); padding:8px 12px; border-radius:10px; cursor:pointer}
+.icon-btn svg{width:18px; height:18px; flex:none}
+.icon-btn[aria-pressed="false"]{color:var(--muted)}
+
+button:focus-visible, input:focus-visible{outline:3px solid var(--phase); outline-offset:2px}
+
+/* Bühne */
+.stage{display:flex; flex-direction:column; align-items:center; gap:20px}
+.dial{position:relative; width:min(84vw, 400px); aspect-ratio:1; max-width:100%}
+.dial svg{width:100%; height:100%; transform:rotate(-90deg)}
+.track{fill:none; stroke:var(--phase-soft); stroke-width:9}
+.prog{fill:none; stroke:var(--phase); stroke-width:9; stroke-linecap:round; transition:stroke-dashoffset .25s linear, stroke .4s}
+.center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center}
+.label{font-size:.85rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--phase)}
+.time{font-family:var(--font-num); font-weight:600; font-variant-numeric:tabular-nums; font-size:clamp(3.2rem, 17vw, 6.4rem); line-height:1; letter-spacing:-.02em}
+.time.long{font-size:clamp(2.4rem, 12vw, 4.8rem)}
+.sub{font-size:.9rem; color:var(--muted); min-height:1.3em}
+.dots{display:flex; gap:8px; min-height:12px}
+.dot{width:12px; height:12px; border-radius:50%; border:2px solid var(--accent)}
+.dot.full{background:var(--accent)}
+.dot.now{box-shadow:0 0 0 3px var(--accent-soft)}
+body.alarm .time{color:var(--alarm)}
+
+.controls{display:flex; flex-wrap:wrap; justify-content:center; gap:10px}
+.btn{font:700 1.05rem var(--font-ui); border-radius:12px; padding:14px 26px; cursor:pointer; border:2px solid var(--phase); min-width:9rem}
+.btn.primary{background:var(--phase); color:var(--surface)}
+.btn.ghost{background:transparent; color:var(--fg); border-color:var(--line)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+
+/* Einstellungen */
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px}
+.panel h2{margin:0; font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.fields{display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:14px}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0}
+.field label{font-size:.9rem; font-weight:600}
+.num{display:flex; align-items:center; border:1px solid var(--line); border-radius:10px; background:var(--bg); overflow:hidden}
+.num input{flex:1; min-width:0; border:0; background:transparent; color:var(--fg); font:600 1.15rem var(--font-num); padding:10px 4px; text-align:center; font-variant-numeric:tabular-nums}
+.num button{border:0; background:transparent; color:var(--muted); font:700 1.2rem var(--font-ui); width:40px; align-self:stretch; cursor:pointer}
+.num button:hover:not(:disabled){color:var(--fg); background:var(--line)}
+.num input:disabled, .num button:disabled{opacity:.5}
+.unit{font-size:.8rem; color:var(--muted)}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{border:1px solid var(--line); background:var(--bg); color:var(--fg); font:600 .9rem var(--font-num); padding:6px 12px; border-radius:999px; cursor:pointer}
+.chip:hover:not(:disabled){border-color:var(--accent)}
+.chip:disabled{opacity:.5; cursor:not-allowed}
+.check{display:flex; align-items:center; gap:10px; font-size:.95rem}
+.check input{width:20px; height:20px; accent-color:var(--accent)}
+.hint{font-size:.82rem; color:var(--muted); margin:0}
+kbd{font-family:var(--font-num); font-size:.78rem; border:1px solid var(--line); border-radius:5px; padding:1px 5px; background:var(--bg)}
+
+/* Vollbild: nur Bühne */
+:fullscreen body, body.fs{display:flex; align-items:center; justify-content:center}
+body.fs .panel, body.fs h1{display:none}
+body.fs .dial{width:min(70vh, 86vw)}
+body.fs .time{font-size:min(15vh, 17vw)}
+body.fs .time.long{font-size:min(11vh, 12vw)}
+@media (max-width:480px){ .btn{min-width:0; flex:1; padding:14px 16px} .tool-text{display:none} }
+</style>
+
+<div class="app">
+  <header>
+    <h1>Unterrichtstimer</h1>
+    <div class="seg" role="tablist" aria-label="Modus">
+      <button id="tabTimer" role="tab" aria-selected="true">Timer</button>
+      <button id="tabPomo" role="tab" aria-selected="false">Pomodoro</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="soundBtn" aria-pressed="true" title="Ton an/aus (M)">
+        <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path id="waves" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path id="cross" d="m16 9 6 6m0-6-6 6" hidden=""/></svg>
+        <span class="tool-text" id="soundText">Ton an</span>
+      </button>
+      <button class="icon-btn" id="fsBtn" title="Vollbild (F)">
+        <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span class="tool-text">Vollbild</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="stage" aria-live="polite">
+    <div class="dial">
+      <svg viewbox="0 0 200 200" aria-hidden="true">
+        <circle class="track" cx="100" cy="100" r="90"/>
+        <circle class="prog" id="prog" cx="100" cy="100" r="90"/>
+      </svg>
+      <div class="center">
+        <div class="label" id="label">Timer</div>
+        <div class="time" id="time" role="timer">05:00</div>
+        <div class="sub" id="sub">Bereit</div>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="mainBtn">Start</button>
+      <button class="btn ghost" id="resetBtn">Zurücksetzen</button>
+      <button class="btn ghost" id="skipBtn" hidden="">Phase überspringen</button>
+    </div>
+  </section>
+
+  <section class="panel" id="timerPanel">
+    <h2>Dauer</h2>
+    <div class="fields">
+      <div class="field"><label for="tMin">Minuten</label>
+        <div class="num"><button data-step="tMin:-1" aria-label="Minus">−</button><input id="tMin" type="number" inputmode="numeric" min="0" max="180"><button data-step="tMin:1" aria-label="Plus">+</button></div></div>
+      <div class="field"><label for="tSec">Sekunden</label>
+        <div class="num"><button data-step="tSec:-5" aria-label="Minus 5">−</button><input id="tSec" type="number" inputmode="numeric" min="0" max="59" step="5"><button data-step="tSec:5" aria-label="Plus 5">+</button></div></div>
+    </div>
+    <div class="chips" id="presets"></div>
+  </section>
+
+  <section class="panel" id="pomoPanel" hidden="">
+    <h2>Phasen</h2>
+    <div class="fields">
+      <div class="field"><label for="work">Arbeitsphase</label>
+        <div class="num"><button data-step="work:-1" aria-label="Minus">−</button><input id="work" type="number" inputmode="numeric" min="1" max="180"><button data-step="work:1" aria-label="Plus">+</button></div><span class="unit">Minuten</span></div>
+      <div class="field"><label for="short">Kurze Pause</label>
+        <div class="num"><button data-step="short:-1" aria-label="Minus">−</button><input id="short" type="number" inputmode="numeric" min="1" max="60"><button data-step="short:1" aria-label="Plus">+</button></div><span class="unit">Minuten</span></div>
+      <div class="field"><label for="long">Lange Pause</label>
+        <div class="num"><button data-step="long:-1" aria-label="Minus">−</button><input id="long" type="number" inputmode="numeric" min="1" max="90"><button data-step="long:1" aria-label="Plus">+</button></div><span class="unit">Minuten</span></div>
+      <div class="field"><label for="rounds">Lange Pause nach</label>
+        <div class="num"><button data-step="rounds:-1" aria-label="Minus">−</button><input id="rounds" type="number" inputmode="numeric" min="1" max="10"><button data-step="rounds:1" aria-label="Plus">+</button></div><span class="unit">Arbeitsphasen</span></div>
+    </div>
+    <label class="check"><input type="checkbox" id="auto"> Nächste Phase automatisch starten</label>
+  </section>
+
+  <p class="hint">Tastatur: <kbd>Leertaste</kbd> Start/Pause · <kbd>R</kbd> Zurücksetzen · <kbd>M</kbd> Ton · <kbd>F</kbd> Vollbild</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const LIMITS = { tMin:[0,180], tSec:[0,59], work:[1,180], short:[1,60], long:[1,90], rounds:[1,10] };
+  const DEFAULTS = { tMin:5, tSec:0, work:25, short:5, long:15, rounds:4, auto:false, sound:true, mode:'timer' };
+  const PRESETS = [1,2,3,5,10,15,20,30,45];
+  const PHASE_NAME = { work:'Arbeitsphase', short:'Kurze Pause', long:'Lange Pause' };
+
+  let cfg = { ...DEFAULTS };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem('unterrichtstimer') || '{}')); } catch(e) {}
+  const save = () => { try { localStorage.setItem('unterrichtstimer', JSON.stringify(cfg)); } catch(e) {} };
+
+  const S = { state:'idle', total:0, remaining:0, endAt:0, phase:'work', worksDone:0, next:null };
+  const C = 2 * Math.PI * 90;
+  $('prog').style.strokeDasharray = C;
+
+  /* ---------- Ton ---------- */
+  let ctx = null, alarmLoop = null, autoTimeout = null;
+  function unlockAudio(){
+    try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch(e) {}
+  }
+  function beep(at, freq, dur){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.45, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + dur + 0.05);
+  }
+  function chime(){
+    if (!cfg.sound || !ctx) return;
+    const t = ctx.currentTime + 0.02;
+    [0, 0.22, 0.44].forEach((d, i) => beep(t + d, i === 2 ? 1175 : 880, 0.18));
+  }
+  function startAlarm(times){
+    stopAlarm(true); let n = 0; chime();
+    alarmLoop = setInterval(() => { if (++n >= times) return stopAlarm(true); chime(); }, 1400);
+  }
+  function stopAlarm(keepVisual){
+    clearInterval(alarmLoop); alarmLoop = null;
+    if (!keepVisual) document.body.classList.remove('alarm');
+  }
+
+  /* ---------- Bildschirm wach halten ---------- */
+  let lock = null;
+  async function wake(on){
+    try {
+      if (on && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); }
+      if (!on && lock) { await lock.release(); lock = null; }
+    } catch(e) { lock = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.state === 'running') wake(true); });
+
+  /* ---------- Logik ---------- */
+  const phaseMs = p => cfg[p] * 60000;
+  function configure(){
+    stopAlarm(); clearTimeout(autoTimeout);
+    S.total = cfg.mode === 'timer' ? (cfg.tMin * 60 + cfg.tSec) * 1000 : phaseMs(S.phase);
+    S.remaining = S.total; S.state = 'idle'; S.next = null;
+    render();
+  }
+  function start(){
+    if (S.remaining <= 0) return;
+    unlockAudio();
+    S.endAt = Date.now() + S.remaining; S.state = 'running';
+    wake(true); render();
+  }
+  function pause(){
+    S.remaining = Math.max(0, S.endAt - Date.now()); S.state = 'paused';
+    wake(false); render();
+  }
+  function reset(){
+    if (cfg.mode === 'pomo') { S.phase = 'work'; S.worksDone = 0; }
+    wake(false); configure();
+  }
+  function nextPhaseOf(p){
+    if (p === 'work') return ((S.worksDone + 1) % cfg.rounds === 0) ? 'long' : 'short';
+    return 'work';
+  }
+  function finish(){
+    S.remaining = 0; S.state = 'done'; wake(false);
+    document.body.classList.add('alarm');
+    if (cfg.mode === 'timer') { startAlarm(8); render(); return; }
+    S.next = completePhase();
+    if (cfg.auto) { startAlarm(2); autoTimeout = setTimeout(() => advance(true), 3500); }
+    else startAlarm(8);
+    render();
+  }
+  // Schließt die aktuelle Phase ab und liefert die nächste
+  function completePhase(){
+    if (S.phase === 'work') { S.worksDone++; return (S.worksDone % cfg.rounds === 0) ? 'long' : 'short'; }
+    return 'work';
+  }
+  function advance(autoStart){
+    clearTimeout(autoTimeout);
+    const target = S.state === 'done' ? S.next : completePhase();
+    if (S.phase === 'long' || (target === 'work' && S.worksDone >= cfg.rounds)) S.worksDone = 0;
+    S.phase = target;
+    configure();
+    if (autoStart) start();
+  }
+  function tick(){
+    if (S.state !== 'running') return;
+    S.remaining = S.endAt - Date.now();
+    if (S.remaining <= 0) finish(); else render();
+  }
+  setInterval(tick, 200);
+
+  /* ---------- Anzeige ---------- */
+  function fmt(ms){
+    const s = Math.ceil(Math.max(0, ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    const p = n => String(n).padStart(2, '0');
+    return h ? `${h}:${p(m)}:${p(sec)}` : `${p(m)}:${p(sec)}`;
+  }
+  function render(){
+    const isPomo = cfg.mode === 'pomo';
+    const t = fmt(S.remaining);
+    $('time').textContent = t;
+    $('time').classList.toggle('long', t.length > 5);
+    const frac = S.total ? S.remaining / S.total : 0;
+    $('prog').style.strokeDashoffset = C * (1 - frac);
+    document.body.classList.toggle('rest', isPomo && S.phase !== 'work' && S.state !== 'done');
+
+    // Beschriftung
+    let label, sub;
+    if (S.state === 'done') {
+      label = 'Zeit abgelaufen';
+      sub = isPomo ? (cfg.auto ? `Gleich: ${PHASE_NAME[S.next]}` : `Als Nächstes: ${PHASE_NAME[S.next]}`) : 'Der Timer ist abgelaufen';
+    } else {
+      label = isPomo ? PHASE_NAME[S.phase] : 'Timer';
+      sub = { idle:'Bereit', running:'Läuft', paused:'Pausiert' }[S.state];
+    }
+    $('label').textContent = label; $('sub').textContent = sub;
+
+    // Fortschrittspunkte
+    const dots = $('dots'); dots.innerHTML = '';
+    if (isPomo) for (let i = 0; i < cfg.rounds; i++) {
+      const d = document.createElement('span');
+      d.className = 'dot' + (i < S.worksDone ? ' full' : '') + (i === S.worksDone && S.phase === 'work' && S.state !== 'done' ? ' now' : '');
+      dots.appendChild(d);
+    }
+
+    // Knöpfe
+    const main = $('mainBtn');
+    main.disabled = S.state === 'idle' && S.total <= 0;
+    main.textContent = S.state === 'running' ? 'Pause'
+      : S.state === 'paused' ? 'Weiter'
+      : S.state === 'done' ? (isPomo ? `${S.next === 'work' ? 'Arbeit' : 'Pause'} starten` : 'Alarm beenden')
+      : 'Start';
+    $('skipBtn').hidden = !isPomo || S.state === 'done';
+
+    const locked = S.state === 'running';
+    document.querySelectorAll('.panel input, .panel button').forEach(el => el.disabled = locked);
+    $('tabTimer').disabled = $('tabPomo').disabled = S.state === 'running' || S.state === 'paused';
+    $('tabTimer').setAttribute('aria-selected', !isPomo); $('tabPomo').setAttribute('aria-selected', isPomo);
+    $('timerPanel').hidden = isPomo; $('pomoPanel').hidden = !isPomo;
+
+    const snd = $('soundBtn');
+    snd.setAttribute('aria-pressed', cfg.sound);
+    $('soundText').textContent = cfg.sound ? 'Ton an' : 'Ton aus';
+    $('waves').toggleAttribute('hidden', !cfg.sound); $('cross').toggleAttribute('hidden', cfg.sound);
+  }
+
+  /* ---------- Einstellungen ---------- */
+  function setVal(key, v){
+    const [lo, hi] = LIMITS[key];
+    v = Math.round(Number(v)); if (!Number.isFinite(v)) v = cfg[key];
+    cfg[key] = Math.min(hi, Math.max(lo, v));
+    $(key).value = cfg[key];
+    save();
+    if (key === 'rounds' && S.worksDone >= cfg.rounds) S.worksDone = 0;
+    // Pausierte oder abgelaufene Zeit wird mit neuen Werten neu aufgesetzt
+    configure();
+  }
+  Object.keys(LIMITS).forEach(k => {
+    $(k).value = cfg[k];
+    $(k).addEventListener('change', e => setVal(k, e.target.value));
+  });
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    const [k, d] = b.dataset.step.split(':'); setVal(k, cfg[k] + Number(d));
+  }));
+  PRESETS.forEach(m => {
+    const c = document.createElement('button'); c.className = 'chip'; c.textContent = `${m} min`;
+    c.addEventListener('click', () => { cfg.tMin = m; cfg.tSec = 0; $('tMin').value = m; $('tSec').value = 0; save(); configure(); });
+    $('presets').appendChild(c);
+  });
+  $('auto').checked = !!cfg.auto;
+  $('auto').addEventListener('change', e => { cfg.auto = e.target.checked; save(); });
+
+  function setMode(m){
+    if (S.state === 'running' || S.state === 'paused') return;
+    cfg.mode = m; save(); S.phase = 'work'; S.worksDone = 0; configure();
+  }
+  $('tabTimer').addEventListener('click', () => setMode('timer'));
+  $('tabPomo').addEventListener('click', () => setMode('pomo'));
+
+  /* ---------- Bedienung ---------- */
+  function primary(){
+    unlockAudio();
+    if (S.state === 'running') pause();
+    else if (S.state === 'done') { if (cfg.mode === 'pomo') advance(true); else configure(); }
+    else start();
+  }
+  function toggleSound(){
+    cfg.sound = !cfg.sound; save();
+    if (!cfg.sound) clearInterval(alarmLoop); else { unlockAudio(); chime(); }
+    render();
+  }
+  function toggleFs(){
+    const el = document.documentElement;
+    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => document.body.classList.toggle('fs'));
+    else document.body.classList.toggle('fs');
+  }
+  document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fs', !!document.fullscreenElement));
+
+  $('mainBtn').addEventListener('click', primary);
+  $('resetBtn').addEventListener('click', reset);
+  $('skipBtn').addEventListener('click', () => { const run = S.state === 'running'; advance(run); });
+  $('soundBtn').addEventListener('click', toggleSound);
+  $('fsBtn').addEventListener('click', toggleFs);
+
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'Space') { e.preventDefault(); if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); primary(); }
+    else if (e.key === 'r' || e.key === 'R') reset();
+    else if (e.key === 'm' || e.key === 'M') toggleSound();
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+    else if (e.key === 'Escape' && document.body.classList.contains('fs') && !document.fullscreenElement) document.body.classList.remove('fs');
+  });
+
+  configure();
+})();
+</script>
+
+</body></html>
